@@ -147,7 +147,7 @@ const setDeadline = (page, ms) => page.evaluate(([k, d]) => {
   const cardCount = await p.evaluate(() => GLOSSARY.length);
   await p.locator('#shuf').click(); await p.waitForTimeout(80);
   const seen = new Set();
-  for (let i = 0; i < cardCount; i++) {   // term + definition: one term ("Boundary value analysis") is deliberately on two cards
+  for (let i = 0; i < cardCount; i++) {
     seen.add((await p.locator('.fc__term').first().textContent()).trim() + '|' + (await p.locator('.fc__def').first().textContent()).trim());
     await p.locator('#next').click(); await p.waitForTimeout(15);
   }

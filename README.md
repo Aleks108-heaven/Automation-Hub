@@ -1,6 +1,6 @@
 # Automation Hub
 
-A self-study hub for QA engineers covering test automation (Playwright, Cypress, Selenium, Katalon, Applitools, Vibium and other frameworks), API testing, framework engineering, CI/CD, flaky tests, AI testing and ISTQB certification. It comes with its own design system. Content was checked against official sources on 23 September 2026.
+A self-study hub for QA engineers covering test automation (Playwright, Cypress, Selenium, Katalon, Applitools, Vibium and other frameworks), API testing, framework engineering, CI/CD, flaky tests, AI testing and ISTQB certification. It comes with its own design system. Versions, exam facts and security lists were last checked against official sources on 1 January 2027.
 
 ## Start here
 
@@ -34,11 +34,11 @@ Open **`1-learning-hub/automation-hub.html`** in any modern browser (double-clic
 Handy if you want to open the hub from a phone on the same network. Use either command, run from the repository folder:
 
 ```sh
-npx serve@14.2.6 1-learning-hub   # Node.js, version pinned (checked 27 October 2026)
+npx serve@14.2.8 1-learning-hub   # Node.js, version pinned (checked 1 January 2027)
 python -m http.server -d 1-learning-hub 8080   # Python 3, nothing to download
 ```
 
-`serve@14.2.6` pins the package itself, not its own dependencies (`npx` has no lockfile). If that matters, use the Python command.
+`serve@14.2.8` pins the package itself, not its own dependencies (`npx` has no lockfile). If that matters, use the Python command.
 
 Then open `http://localhost:8080/automation-hub.html` (for `serve`, use the port it prints).
 
@@ -56,43 +56,45 @@ The hub and its design system are also published as private pages in your Claude
 About the online version:
 
 - **It's private.** Only you can open it until you share it from the page's **Share** menu.
-- **Progress is stored separately** from the local file: each copy remembers its own progress in the browser. To carry progress from one to the other, use **Export progress** and **Import progress** in the sidebar.
-- **To update it:** rebuild the HTML (see below), then ask Claude Code to republish `1-learning-hub/automation-hub.html` to the URL above. The link stays the same.
+- **Progress is stored separately** from the local file: each copy remembers its own progress in the browser. To carry progress from one to the other, use **Export progress** and **Import progress** in the sidebar. Online, the export goes through the viewer, which may ask you to confirm the file.
+- **To update it:** run `node tools/build-hub.js --artifact <file>` and ask Claude Code to republish that file to the URL above. The link stays the same. The page declares one capability, `downloads`, for the export; keep it. This copy leaves out the Content-Security-Policy, because the artifact viewer wraps the page and applies its own.
 - **In the terminal:** `/artifacts` in Claude Code lists your artifacts. Press `o` to open one, `c` to copy its link.
 
 ## Editing and building
 
 The HTML file is generated. Edit the files in `1-learning-hub/source/` and rebuild.
 
-**Requirements:** a POSIX shell (Git Bash on Windows, or macOS/Linux) and, for the checks, Node.js 18+.
+**Requirements:** Node.js 20+.
 
 ```sh
-cd 1-learning-hub/source
-sh build.sh                      # writes ../automation-hub.html
+npm run build                    # writes 1-learning-hub/automation-hub.html
 ```
 
-The build joins the files in this order: `part1.html` (styles and layout), `data.js` → `data6.js` (English content), `i18n.js`, `i18n/*.js` (translations), `app.js`.
+The build joins the files in this order: `part1.html` (styles and layout), `data.js` → `data7.js` (English content), `i18n.js`, `i18n/*.js` (translations), `app.js`. The list lives in one place, `tools/lib/sources.js`, which the build, the translation check and the question bank share. The build also adds a Content-Security-Policy that allows only this exact script, by its SHA-256 hash, so never edit the HTML by hand: the page would stop working.
 
 ### Changing content
 
 | To change… | Edit |
 | --- | --- |
-| A module's English text, quiz or sources | `data.js`–`data6.js` (later files add to or override earlier ones) |
+| A module's English text, quiz or sources | `data.js`–`data7.js` (later files add modules and sections; each section body is defined once) |
 | Flashcard pictures | `FC_PIC` (which picture each card gets) and `PIC` (the drawings) in `data5.js` |
-| Exam-only questions | `EXAM_BANK` in `data3.js` / `data4.js` |
+| Exam-only questions | `EXAM_BANK` in `data3.js`, `data4.js`, `data6.js` and `data7.js` |
+| Bug lab exercises | `LAB` in `data7.js` (code, faulty lines, fix), and `TR.<lang>.lab` in `i18n/<lang>-7.js` |
+| Which modules a study-path step links to | `PATH_LINKS` in `data7.js` |
 | Buttons, labels and messages (all languages) | `UI.en`, `UI.uk`, `UI.pl`, `UI.es` in `i18n.js` |
-| Translated module content | `i18n/<lang>-1.js` (Foundations, Tools), `-2` (Framework), `-3` (Quality, AI, Certification), `-4` (tracks, glossary, checklist, study path, exam bank), `-5` (the September 2026 additions), `-6` (test design, security testing, defect reporting) |
+| Translated module content | `i18n/<lang>-1.js` (Foundations, Tools), `-2` (Framework), `-3` (Quality, AI, Certification), `-4` (tracks, glossary, checklist, study path, exam bank), `-5` (the September 2026 additions), `-6` (test design, security testing, defect reporting), `-7` (chatbot and agent security, bug lab) |
 | Final exam mix, pass mark, timer | `FINAL` in `app.js` |
 | Colours, spacing, fonts, motion | `2-design-system/tokens.json`, then run `node tools/build-tokens.js` (the token block in `part1.html` is generated; layout and component CSS stay in `part1.html`) |
 
 **Rules that keep things working:**
 
 - **Add quiz questions to the end of a module's list.** Saved answers are stored by position, so inserting in the middle scrambles them.
+- **Keep wrong answers as long as the right one.** `check-i18n.js` fails when the right answer stands out by its length in any language.
 - **Translations must match the English structure:** the same number of sections, questions and answer options. Code blocks are written as `${P(0)}`, `${P(1)}`… and are filled in from the English. A translated section that doesn't match simply shows in English.
 - **Check the translations after any content change:**
 
   ```sh
-  node tools/check-i18n.js 1-learning-hub/source    # prints "ALL OK" when everything matches
+  node tools/check-i18n.js    # prints "ALL OK", or exits with an error
   ```
 
 - **Add new sections to the end of a module** (`M(id).sections.push(...)`). Translations then still line up, and the new section shows in English until it is translated.
@@ -102,14 +104,16 @@ The build joins the files in this order: `part1.html` (styles and layout), `data
 
 ```sh
 npm install        # once: installs Playwright for the browser test
-npm run check      # tokens in sync + every documented colour pair meets WCAG AA + translations match the English structure
+npm run check      # tokens in sync + colour pairs meet WCAG AA + translations match the English + the HTML is a fresh build
 npm run build      # rebuild 1-learning-hub/automation-hub.html from source/
-npm test           # checks + a 45-point browser smoke test + the all-routes integrity test
+npm test           # checks + the four browser suites (about a minute)
 ```
 
-The smoke test covers accessibility, exam persistence, layout, the translated modules, the weak-spots list and progress export/import. The integrity test (`npm run test:integrity`, about 30 seconds) opens all 50 routes in all four languages and fails on console errors, duplicate ids, a missing or doubled `h1`, skipped heading levels, unnamed controls, in-page links to unknown routes, or horizontal scrolling at 320 px.
+The smoke test covers accessibility, exam persistence, layout, the translated modules, the weak-spots list and progress export/import. The practice test (`npm run test:practice`) covers option order, retry, "My mistakes", exam scoring, the bug lab, the study path, the Content-Security-Policy and tampered progress files. The integrity test (`npm run test:integrity`) opens all 53 routes in all four languages and fails on console errors, duplicate ids, a missing or doubled `h1`, skipped heading levels, unnamed controls, in-page links to unknown routes, unsafe external links, or horizontal scrolling at 320 px. The mobile test (`npm run test:mobile`) uses the hub by touch on six emulated phones and tablets, the same emulation as Chrome DevTools, and once on a phone slowed down four times; `node tests/e2e/mobile.js --webkit` repeats it in WebKit, Safari's engine.
 
-`.gitlab-ci.yml` runs the same things on every push and merge request: **tokens**, **contrast**, **translations**, **hub-build** (fails if the committed `automation-hub.html` is stale), then the **e2e** browser tests. On the default branch a **pages** job publishes the hub at the Pages root and the design-system gallery under `/design-system/`.
+On GitHub, `.github/workflows/ci.yml` runs all of this on every push and pull request.
+
+**GitLab (optional, not in use yet).** `.gitlab-ci.yml` is ready for a later move and runs the same things: **tokens**, **contrast**, **translations**, **hub-build** (fails if the committed `automation-hub.html` is stale), then the **e2e** browser tests. The Node image is pinned by digest. On the default branch a **pages** job publishes the hub at the Pages root and the design-system gallery under `/design-system/`.
 
 **Putting the repo on GitLab:** create an empty project on GitLab (no README), then
 
@@ -129,20 +133,35 @@ The pipeline starts by itself. Pages are served at `https://<your-namespace>.git
 | Page stays in English after choosing a language | The browser may be blocking storage, so the choice isn't remembered. Use a `?lang=` link instead. |
 | Part of a module is in English in another language | That section's translation no longer matches the English. Run `tools/check-i18n.js` to find it. |
 | Fonts look different offline | The IBM Plex fonts load from Google Fonts; without a connection, system fonts are used. |
-| `build.sh` fails with `\r` errors | The script got Windows line endings. `.gitattributes` prevents this; re-clone, or run `sed -i 's/\r$//' build.sh`. |
+| The page is empty after editing `automation-hub.html` | The Content-Security-Policy only allows the script it was built with. Edit the files in `source/` and run `npm run build`. |
 
 ## What's in this folder
 
 | Folder | Contents |
 | --- | --- |
-| `1-learning-hub/` | `automation-hub.html`: the complete hub in one file. It has 34 modules in 6 tracks, each opening with learning objectives. It also has 197 quiz questions, 71 exam-only questions, 86 illustrated flashcards, a tool picker, a 25-point framework checklist, a study path, per-track exams, a timed 40-question final exam, a guide to how the exams work, a cheat-sheets & references page and a career-prep page (a 19-question interview bank, portfolio project ideas, a skills-to-job-posting checklist). It is available in **English, Ukrainian (Українська), Polish (Polski) and Spanish (Español)**, fully translated including the cheat sheets and career-prep page: pick a language at the bottom of the sidebar, or open the file with `?lang=uk`, `?lang=pl` or `?lang=es`. Code examples stay in English. Progress can be exported to a JSON file and imported again from the sidebar. |
-| `1-learning-hub/source/` | Editable sources: `part1.html` (styles and layout), `data.js` / `data2.js` / `data3.js` / `data4.js` / `data5.js` / `data6.js` (English content, quizzes, exam bank, cheat sheets and career prep; `data4.js` adds the objectives, the deeper sections, the four new framework modules and the extra questions, `data5.js` adds the newest tool modules, hands-on labs, and the cheat-sheets/career pages, `data6.js` adds the test design, security testing and defect reporting modules), `i18n.js` (language switching and interface text in all four languages), `i18n/uk-*.js`, `i18n/pl-*.js`, `i18n/es-*.js` (translated content), `app.js` (app logic and exams). When you change English content, update the matching translation files too. Anything that no longer matches falls back to English. Run `build.sh` to rebuild the HTML after editing. |
+| `1-learning-hub/` | `automation-hub.html`: the complete hub in one file. It has 35 modules in 6 tracks, each opening with learning objectives. It also has 203 quiz questions, 75 exam-only questions, 90 illustrated flashcards, a bug lab with 12 defects to find, a tool picker, a 25-point framework checklist, a study path, per-track exams, a timed 40-question final exam, a guide to how the exams work, a cheat-sheets & references page and a career-prep page (a 19-question interview bank, portfolio project ideas, a skills-to-job-posting checklist). It is available in **English, Ukrainian (Українська), Polish (Polski) and Spanish (Español)**, fully translated including the cheat sheets and career-prep page: pick a language at the bottom of the sidebar, or open the file with `?lang=uk`, `?lang=pl` or `?lang=es`. Code examples stay in English. Progress can be exported to a JSON file and imported again from the sidebar. |
+| `1-learning-hub/source/` | Editable sources: `part1.html` (styles and layout), `data.js` / `data2.js` / `data3.js` / `data4.js` / `data5.js` / `data6.js` / `data7.js` (English content, quizzes, exam bank, cheat sheets and career prep; `data4.js` adds the objectives, the deeper sections, the four new framework modules and the extra questions, `data5.js` adds the newest tool modules, hands-on labs, and the cheat-sheets/career pages, `data6.js` adds the test design, security testing and defect reporting modules, `data7.js` adds chatbot and agent security, the bug lab and the study-path links), `i18n.js` (language switching and interface text in all four languages), `i18n/uk-*.js`, `i18n/pl-*.js`, `i18n/es-*.js` (translated content), `app.js` (app logic and exams). When you change English content, update the matching translation files too. Anything that no longer matches falls back to English. Run `npm run build` after editing. |
 | `2-design-system/` | The Automation Hub design system. `README.md` is the brand book. `tokens.json` / `tokens.css` hold the colours for light and dark themes, plus type, spacing and radius. `components/` has 13 components, each with a guide and a preview, and `components/bundle.css` has their styles. Open **`components-gallery.html`** to see every component live, with a light/dark toggle. |
 | `3-source-documents/` | Your two original documents: the Test Automation study guide (.docx) and the AI Testing research overview (.md). |
-| `tools/` | `build-tokens.js`: regenerates every copy of the design tokens from `tokens.json` (`--check` to detect drift). `check-i18n.js`: checks that every translation matches the English structure and lists what is still in English. `check-contrast.js`: checks the documented colour pairs against WCAG 2.2 AA in both themes. `build-question-bank.js`: rewrites `question-bank.md` from the sources. |
+| `tools/` | `build-hub.js`: builds the hub. `lib/sources.js`: the shared list of content files. `build-tokens.js`: regenerates every copy of the design tokens from `tokens.json` (`--check` to detect drift). `check-i18n.js`: checks that every translation matches the English structure and lists what is still in English. `check-contrast.js`: checks the documented colour pairs against WCAG 2.2 AA in both themes. `build-question-bank.js`: rewrites `question-bank.md` from the sources. |
 | `4-research-and-sources/` | `research-and-sources.md` lists every source per module, the corrections made during research, and the items to double-check. `question-bank.md` has all quiz and exam questions with answers and explanations, for revising offline. |
 
-## What's new (26 October 2026): QA review, three new modules, backup and weak spots
+## What's new (1 January 2027): practice, chatbot security, one source
+
+- **Quizzes can no longer be guessed.** In the sources 188 of 261 single-answer questions had the right answer in second place, so options are now shuffled in quizzes and exams. In two of three questions the right answer was also the longest one: 169 questions have new, more believable options in all four languages, and `check-i18n.js` fails if the hint comes back.
+- **Better on phones.** Search and language fields no longer make an iPhone zoom in, and a new test uses the hub on six emulated devices.
+- **Tests on GitHub.** Every push and pull request is checked by GitHub Actions.
+- **Retry and "My mistakes".** Each module quiz has **Try again** with a new option order. The mixed quiz can be limited to one track or to the questions you got wrong; a mistake you fix leaves the list.
+- **Bug lab.** Twelve short tests and configs (Playwright, Cypress, Selenium, GitHub Actions, AI agents), each with one real defect. Click the faulty line, then compare with the fix.
+- **One route.** Every study-path step links to its modules and shows which are done, and every module belongs to a step.
+- **New module: Securing chatbots and AI agents.** Direct and indirect prompt injection, a harmless attack set with pass criteria, an automated canary test, the OWASP Top 10 for Agentic Applications, and rules for your own testing agents.
+- **Updated facts.** OWASP Top 10 for LLM Applications 2026 (new order and names), Playwright 1.66, Cypress 16.7, Selenium 4.55 and its MCP server, GitHub Actions v7, and CT-GenAI in the certification path.
+- **Hardening.** A hash-based Content-Security-Policy, stricter validation of saved and imported progress (an out-of-range value used to break the tool picker), and a CI image pinned by digest.
+- **Simpler sources.** Five sections that were written twice, with the later version replacing the earlier, now exist once. The two "Boundary value analysis" flashcards are one. `check-i18n.js` now fails the pipeline when a translation does not match; before, it only printed the problem.
+
+The review behind these changes is `4-research-and-sources/qa-review-2027-01-01.md`.
+
+## Earlier (26 October 2026): QA review, three new modules, backup and weak spots
 
 - **Three new modules in Strategy and quality**, each fully translated: **Test design techniques** (equivalence partitions, boundary values, decision tables reduced from 8 combinations to 4 rules, state transitions, pairwise testing, error guessing and charters), **Security testing for QA** (a tester's walk through the OWASP Top 10:2025, header and cookie tests, a two-user authorisation test, dependencies and secrets, impact × likelihood scoring) and **Defect reports and QA reports** (a reproducible defect, severity versus priority, Confirmed / Suspected / Not tested, five final-status rules, a report layout). They add 18 quiz questions, 6 exam questions and 8 flashcards.
 - **Export and import progress.** Two sidebar buttons save and restore progress as a JSON file, so it can move between browsers or from the local file to the online copy. Import is validated like any stored data and **merges**: it never removes what is already there.

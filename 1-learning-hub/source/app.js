@@ -1,24 +1,29 @@
 (function(){
 applyTR();
 const KEY='automation-hub.v1';
-let st={done:{},ans:{},fw:{},path:{},pk:{},hist:[]};
-try{const r=localStorage.getItem(KEY);if(r)st=clean(JSON.parse(r));}catch(e){}
-/* saved data is untrusted: keep only well-formed values, so tampered or stale storage can't inject markup or crash a page */
+const empty=()=>({done:{},ans:{},try:{},fw:{},path:{},pk:{},lab:{},hist:[]});
+let st=empty(); /* filled by loadState() at the end of this file, once everything clean() checks against exists */
+function loadState(){try{const r=localStorage.getItem(KEY);if(r)st=clean(JSON.parse(r));}catch(e){}}
+/* saved data and imported files are untrusted: keep only known keys with values in range, so tampered or stale data can't inject markup, crash a page or skew the statistics */
 function clean(d){
   const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-  const pick=(v,ok)=>Object.fromEntries(Object.entries(obj(v)).filter(([,x])=>ok(x)));
-  const int=x=>Number.isInteger(x)&&x>=0&&x<100;
+  const pick=(v,ok)=>Object.fromEntries(Object.entries(obj(v)).filter(([k,x])=>ok(x,k)));
+  const below=(x,n)=>Number.isInteger(x)&&x>=0&&x<n,flag=x=>typeof x==='boolean';
+  const index=(k,n)=>/^\d{1,3}$/.test(k)&&+k<n,isModule=k=>MODULES.some(m=>m.id===k);
+  const question=k=>{const[id,n,...rest]=k.split(':'),m=MODULES.find(x=>x.id===id);return m&&!rest.length&&index(n||'',m.quiz.length)?m.quiz[+n]:null;};
   const num=x=>typeof x==='number'&&isFinite(x)&&x>=0;
   const kinds=['final',...TRACKS.map(t=>t.id)];
   return {
-    done:pick(d.done,x=>typeof x==='boolean'),fw:pick(d.fw,x=>typeof x==='boolean'),path:pick(d.path,x=>typeof x==='boolean'),
-    ans:pick(d.ans,x=>int(x)||(Array.isArray(x)&&x.every(int))),pk:pick(d.pk,int),
+    done:pick(d.done,(x,k)=>flag(x)&&isModule(k)),fw:pick(d.fw,(x,k)=>flag(x)&&index(k,FRAMEWORK_CHECKS.length)),path:pick(d.path,(x,k)=>flag(x)&&index(k,STUDY_PATH.length)),
+    ans:pick(d.ans,(x,k)=>{const q=question(k);return !!q&&below(x,q.o.length);}),try:pick(d.try,(x,k)=>below(x,100)&&isModule(k)),
+    pk:pick(d.pk,(x,k)=>{const p=PK.find(y=>y.id===k);return !!p&&below(x,p.o.length);}),
+    lab:pick(d.lab,(x,k)=>index(k,LAB.length)&&below(x,LAB[+k].code.split('\n').length)),
     hist:(Array.isArray(d.hist)?d.hist:[]).filter(h=>h&&kinds.includes(h.kind)&&num(h.score)&&num(h.total)&&h.total>0&&num(h.secs)&&num(h.at)&&typeof h.pass==='boolean').slice(-10),
   };
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const main=$('#main'),app=$('#app');
 /* polite live-region announcement; clearing first makes repeated messages speak again */
 const say=m=>{const l=$('#live');if(!l)return;l.textContent='';setTimeout(()=>{l.textContent=m;},50);};
@@ -26,12 +31,13 @@ const trackName=id=>TRACKS.find(t=>t.id===id).name;
 const idx=id=>MODULES.findIndex(m=>m.id===id);
 const num=i=>String(i+1).padStart(2,'0');
 const practice=()=>[
+ {id:'path',title:t('prPath'),body:t('prPathB',STUDY_PATH.length)},
+ {id:'lab',title:t('prLab'),body:t('prLabB',LAB.length)},
  {id:'exams',title:t('prExams'),body:t('prExamsB')},
  {id:'quiz',title:t('prQuiz'),body:t('prQuizB')},
  {id:'flashcards',title:t('prFc'),body:t('prFcB',GLOSSARY.length)},
  {id:'picker',title:t('prPick'),body:t('prPickB')},
  {id:'checklist',title:t('prFw'),body:t('prFwB',FRAMEWORK_CHECKS.length)},
- {id:'path',title:t('prPath'),body:t('prPathB',STUDY_PATH.length)},
  {id:'resources',title:t('prResources'),body:t('prResourcesB')},
  {id:'career',title:t('prCareer'),body:t('prCareerB')},
 ];
@@ -75,7 +81,7 @@ function renderToc(filter=''){
   if(!f)h+=`<div class="toc__group"><span class="label">${t('practice')}</span>${practice().map(p=>`<a href="#${p.id}" data-r="${p.id}"><span class="n">→</span><span class="t">${p.title}</span></a>`).join('')}</div>`;
   $('#toc').innerHTML=h;markCurrent();
 }
-function markCurrent(){const r=route();document.querySelectorAll('#toc a').forEach(a=>{a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});}
+function markCurrent(){const r=route()==='quiz-mistakes'?'quiz':route();document.querySelectorAll('#toc a').forEach(a=>{a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});}
 function progress(){
   const d=MODULES.filter(m=>st.done[m.id]).length,p=Math.round(d/MODULES.length*100)+'%';
   $('#progTxt').textContent=`${d} / ${MODULES.length}`;$('#progBar').style.width=p;$('#progBar2').style.width=p;return d;
@@ -89,7 +95,7 @@ function card(m,i){
 }
 function home(){
   const d=progress(),next=MODULES.find(m=>!st.done[m.id]);
-  const answered=Object.keys(st.ans).length,correct=Object.entries(st.ans).filter(([k,v])=>{const[id,q]=k.split(':');const m=MODULES.find(x=>x.id===id);return m&&m.quiz[+q]&&m.quiz[+q].a===v}).length;
+  const wrongN=mistakes().length,answered=Object.keys(st.ans).length,correct=answered-wrongN;
   const mins=MODULES.reduce((a,m)=>a+m.min,0);
   const remain=MODULES.filter(m=>!st.done[m.id]).reduce((a,m)=>a+m.min,0);
   /* modules with wrong quiz answers, worst first: a cheap "what should I re-read" list built from the saved answers */
@@ -114,7 +120,7 @@ function home(){
     <div class="stat"><b>${correct}<span class="of"> / ${answered}</span></b><span>${t('statQuiz')}</span></div>
     <div class="stat"><b>${Object.values(st.fw).filter(Boolean).length}<span class="of"> / ${FRAMEWORK_CHECKS.length}</span></b><span>${t('statFw')}</span></div>
   </section>
-  ${weak.length?`<section class="track" id="weak"><div class="track__head"><div><h2>${t('weakTitle')}</h2><p>${t('weakBlurb')}</p></div></div><div class="grid">${weak.map(({m,w})=>`<a class="card" href="#${m.id}"><span class="card__eyebrow">${t('weakWrong',w)}</span><h3 class="card__title">${esc(m.title)}</h3></a>`).join('')}</div></section>`:''}
+  ${weak.length?`<section class="track" id="weak"><div class="track__head"><div><h2>${t('weakTitle')}</h2><p>${t('weakBlurb')}</p></div><a class="btn btn--primary" href="#quiz-mistakes">${t('practiseMistakes',wrongN)}</a></div><div class="grid">${weak.map(({m,w})=>`<a class="card" href="#${m.id}"><span class="card__eyebrow">${t('weakWrong',w)}</span><h3 class="card__title">${esc(m.title)}</h3></a>`).join('')}</div></section>`:''}
   ${TRACKS.map(tk=>{const ms=MODULES.map((m,i)=>[m,i]).filter(([m])=>m.track===tk.id);const dn=ms.filter(([m])=>st.done[m.id]).length;
    return `<section class="track"><div class="track__head"><div><h2>${esc(tk.name)}</h2><p>${esc(tk.blurb)}</p></div><span class="badge ${dn===ms.length?'badge--pass':''}">${dn===ms.length?'✓ ':''}${dn}/${ms.length}</span></div><div class="grid">${ms.map(([m,i])=>card(m,i)).join('')}</div></section>`}).join('')}
   <section class="track"><div class="track__head"><div><h2>${t('practice')}</h2><p>${t('practiceBlurb')}</p></div></div>
@@ -123,52 +129,88 @@ function home(){
   <p class="empty empty--sm">${t('footnote')}</p>
   </div>`;
 }
-function quizHTML(qs,keyFn){
-  return qs.map((q,k)=>{const key=keyFn(k),ch=st.ans[key],answered=ch!==undefined;
-   return `<div class="q" data-key="${key}"><p class="q__text">${k+1}. ${esc(q.q)}</p><div class="q__opts">${q.o.map((o,j)=>{
+/* Options are shown in a shuffled order: in the sources most correct answers sit second, which would make the quizzes guessable.
+   The order comes from the seed, so it survives a re-render or reload, and answers are still stored by their original position. */
+function seeded(seed){let h=2166136261;for(let i=0;i<seed.length;i++)h=Math.imul(h^seed.charCodeAt(i),16777619);
+  return()=>{h=(h+0x6D2B79F5)|0;let x=Math.imul(h^h>>>15,1|h);x=(x+Math.imul(x^x>>>7,61|x))^x;return((x^x>>>14)>>>0)/4294967296;};}
+const order=(n,seed)=>shuffle([...Array(n).keys()],seeded(seed));
+/* every quiz question with its storage key, and the ones answered wrongly so far */
+const allQuestions=()=>MODULES.flatMap(m=>m.quiz.map((q,k)=>({m,q,key:m.id+':'+k})));
+const mistakes=()=>allQuestions().filter(x=>st.ans[x.key]!==undefined&&st.ans[x.key]!==x.q.a);
+function quizHTML(qs,keyFn,answers,seedFn){
+  return qs.map((q,k)=>{const key=keyFn(k),ch=answers[key],answered=ch!==undefined;
+   return `<div class="q" data-key="${key}"><p class="q__text">${k+1}. ${esc(q.q)}</p><div class="q__opts">${order(q.o.length,seedFn(k)).map((j,pos)=>{const o=q.o[j];
      let c='';if(answered){if(j===q.a)c='is-right';else if(j===ch)c='is-wrong';}
-     const mark=answered&&j===q.a?'✓':answered&&j===ch?'✕':String.fromCharCode(65+j);
+     const mark=answered&&j===q.a?'✓':answered&&j===ch?'✕':String.fromCharCode(65+pos);
      return `<button type="button" class="opt ${c}" data-j="${j}" ${answered?'disabled':''}><span class="k">${mark}</span><span>${esc(o)}</span></button>`}).join('')}</div>
      ${answered?`<p class="q__why"><b>${ch===q.a?t('correct'):t('notQuite')}</b> ${esc(q.why)}</p>`:''}</div>`}).join('');
 }
 function module(id){
   const i=idx(id),m=MODULES[i],prev=MODULES[i-1],next=MODULES[i+1];
-  const qkey=k=>m.id+':'+k;
+  const qkey=k=>m.id+':'+k,tries=st.try[m.id]||0;
+  const tried=m.quiz.filter((q,k)=>st.ans[qkey(k)]!==undefined).length,right=m.quiz.filter((q,k)=>st.ans[qkey(k)]===q.a).length;
   main.innerHTML=`<article class="wrap">
    <header class="mod-head"><div class="meta"><span class="label">${esc(t('moduleLabel',num(i),trackName(m.track)))}</span><span class="badge">${t('min',m.min)}</span>${m.extra?`<span class="badge badge--brand">${t('beyond')}</span>`:''}${st.done[m.id]?`<span class="badge badge--pass">${t('doneBadge')}</span>`:''}</div>
     <h1>${esc(m.title)}</h1><p class="sum">${esc(m.sum)}</p></header>
    ${m.sections.map(s=>`<section class="sec"><h2>${s.h}</h2>${s.body}</section>`).join('')}
-   <section class="sec"><h2>${t('checkYourself')}</h2><div class="quiz" id="quiz">${quizHTML(m.quiz,qkey)}</div></section>
+   <section class="sec"><h2>${t('checkYourself')}</h2><div class="quiz" id="quiz">${quizHTML(m.quiz,qkey,st.ans,k=>qkey(k)+':'+tries)}</div>
+    ${tried?`<div class="row-between"><span class="mono tnum">${tried===m.quiz.length?t('score',right,tried):t('answered',tried,m.quiz.length)}</span><button class="btn btn--secondary" id="retryBtn" type="button">${t('tryAgain')}</button></div>`:''}</section>
    <div class="done-row"><span class="empty">${st.done[m.id]?t('markedDone'):t('finishedQ')}</span>
     <button class="btn ${st.done[m.id]?'btn--secondary':'btn--primary'}" id="doneBtn" type="button">${st.done[m.id]?t('markNotDone'):t('markDone')}</button></div>
    <div class="sources"><span class="label">${t('sources')}</span><ul>${m.src.map(s=>`<li><a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></li>`).join('')}</ul></div>
    <nav class="pager" aria-label="${t('pagerAria')}">${prev?`<a class="card" href="#${prev.id}"><span class="card__eyebrow">${t('prev')}</span><span class="card__title">${esc(prev.title)}</span></a>`:'<span></span>'}${next?`<a class="card next" href="#${next.id}"><span class="card__eyebrow">${t('next')}</span><span class="card__title">${esc(next.title)}</span></a>`:`<a class="card next" href="#quiz"><span class="card__eyebrow">${t('next')}</span><span class="card__title">${t('prQuiz')}</span></a>`}</nav>
   </article>`;
-  bindQuiz(m.quiz,qkey,()=>module(id),true);
+  bindQuiz(()=>module(id));
+  const rb=$('#retryBtn');if(rb)rb.onclick=()=>{m.quiz.forEach((q,k)=>delete st.ans[qkey(k)]);st.try[m.id]=(tries+1)%100;save();renderToc($('#search').value);module(id);
+    const first=main.querySelector('#quiz .opt');first.focus({preventScroll:true});$('#quiz').scrollIntoView();};
   $('#doneBtn').onclick=()=>{st.done[m.id]=!st.done[m.id];save();renderToc($('#search').value);progress();
     if(st.done[m.id]&&next)location.hash=next.id;else module(id);};
 }
-function bindQuiz(qs,keyFn,rerender,keepScroll){
-  main.querySelectorAll('.q').forEach((el,k)=>el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    st.ans[el.dataset.key]=+b.dataset.j;save();const y=window.scrollY;rerender();if(keepScroll)window.scrollTo(0,y);
+function bindQuiz(rerender){
+  main.querySelectorAll('.q').forEach(el=>el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    st.ans[el.dataset.key]=+b.dataset.j;save();const y=window.scrollY;rerender();window.scrollTo(0,y);
     const again=main.querySelector(`.q[data-key="${el.dataset.key}"] .q__why`);if(again){again.setAttribute('tabindex','-1');again.focus({preventScroll:true});}
   }));
 }
-let mixed=null;
-function mixedQuiz(fresh){
-  const all=[];MODULES.forEach(m=>m.quiz.forEach((q,k)=>all.push({m,q,k})));
-  if(!mixed||fresh){mixed={items:shuffle(all).slice(0,10),ans:{}};}
-  const it=mixed.items,done=Object.keys(mixed.ans).length,score=it.filter((x,k)=>mixed.ans[k]===x.q.a).length;
-  const saveAns=st.ans;st.ans=Object.assign({},mixed.ans);
-  const html=quizHTML(it.map(x=>x.q),k=>String(k));st.ans=saveAns;
+/* mixed quiz: questions from the whole hub, one track, or only the learner's own mistakes. Fixing a mistake here corrects the saved answer, so it leaves the list. */
+const MIXED_N=10;let mixed=null;
+function mixedQuiz(mode,fresh){
+  const finished=mixed&&Object.keys(mixed.ans).length===mixed.items.length;
+  if(!mixed||fresh||mixed.mode!==mode||(finished&&fresh!==false)){
+    const from=mode==='wrong'?mistakes():allQuestions().filter(x=>mode==='all'||x.m.track===mode);
+    mixed={mode,items:shuffle(from).slice(0,MIXED_N),ans:{},seed:String(Math.random())};}
+  const it=mixed.items,done=Object.keys(mixed.ans).length,right=it.filter((x,k)=>mixed.ans[k]===x.q.a).length,share=right/it.length,left=mistakes().length;
+  const chip=(id,label)=>`<button class="chip" type="button" data-mode="${id}" aria-pressed="${mode===id}">${esc(label)}</button>`;
   main.innerHTML=`<div class="wrap"><header class="mod-head"><span class="label">${t('practice')}</span><h1>${t('prQuiz')}</h1><p class="sum">${t('mqSum')}</p></header>
-   <div class="quiz" id="mq">${html}</div>
-   <div class="done-row"><span class="mono tnum">${done===it.length?`${t('score',score,it.length)} ${score>=8?`<span class="badge badge--pass">${t('pass')}</span>`:score>=5?`<span class="badge badge--flaky">${t('reviewB')}</span>`:`<span class="badge badge--fail">${t('revisitB')}</span>`}`:t('answered',done,it.length)}</span>
-   <button class="btn btn--primary" id="newQ" type="button">${t('newQ')}</button></div>
-   ${done===it.length&&score<it.length?`<div class="sec"><h2>${t('revisit')}</h2><ul>${[...new Set(it.filter((x,k)=>mixed.ans[k]!==x.q.a).map(x=>x.m.id))].map(id=>{const m=MODULES[idx(id)];return `<li><a href="#${id}">${esc(m.title)}</a></li>`}).join('')}</ul></div>`:''}</div>`;
-  main.querySelectorAll('.q').forEach((el,k)=>el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{mixed.ans[k]=+b.dataset.j;const y=scrollY;mixedQuiz();scrollTo(0,y);
+   <div class="chips" role="group" aria-label="${t('mqFilterAria')}">${chip('all',t('all'))}${chip('wrong',t('mqWrong',left))}${TRACKS.map(tk=>chip(tk.id,tk.name)).join('')}</div>
+   ${it.length?`<div class="quiz" id="mq">${quizHTML(it.map(x=>x.q),String,mixed.ans,k=>mixed.seed+k)}</div>
+   <div class="done-row"><span class="mono tnum">${done===it.length?`${t('score',right,it.length)} ${share>=.8?`<span class="badge badge--pass">${t('pass')}</span>`:share>=.5?`<span class="badge badge--flaky">${t('reviewB')}</span>`:`<span class="badge badge--fail">${t('revisitB')}</span>`}`:t('answered',done,it.length)}</span>
+   <button class="btn btn--primary" id="newQ" type="button">${t('newQ')}</button></div>`:`<p class="empty">${t('mqNone')}</p>`}
+   ${it.length&&done===it.length&&right<it.length?`<div class="sec"><h2>${t('revisit')}</h2><ul>${[...new Set(it.filter((x,k)=>mixed.ans[k]!==x.q.a).map(x=>x.m.id))].map(id=>`<li><a href="#${id}">${esc(MODULES[idx(id)].title)}</a></li>`).join('')}</ul></div>`:''}</div>`;
+  main.querySelectorAll('.q').forEach((el,k)=>el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const x=it[k],j=+b.dataset.j;mixed.ans[k]=j;if(mode==='wrong'&&j===x.q.a){st.ans[x.key]=j;save();}
+    const y=scrollY;mixedQuiz(mode,false);scrollTo(0,y);
     const why=main.querySelector(`.q[data-key="${k}"] .q__why`);if(why){why.setAttribute('tabindex','-1');why.focus({preventScroll:true});}}));
-  $('#newQ').onclick=()=>{mixedQuiz(true);scrollTo(0,0)};
+  main.querySelectorAll('[data-mode]').forEach(c=>c.onclick=()=>{mixedQuiz(c.dataset.mode,true);main.querySelector(`[data-mode="${mixed.mode}"]`).focus();});
+  const n=$('#newQ');if(n)n.onclick=()=>{mixedQuiz(mode,true);scrollTo(0,0);};
+}
+/* bug lab: read a short test, click the line with the defect, compare with the fix */
+function labPage(){
+  const text=i=>((TR[LANG]&&TR[LANG].lab)||[])[i]||[LAB[i].title,LAB[i].ctx,LAB[i].why];
+  const solved=i=>LAB[i].bug.includes(st.lab[i]),n=LAB.filter((l,i)=>solved(i)).length;
+  main.innerHTML=`<div class="wrap"><header class="mod-head"><span class="label">${t('practice')}</span><h1>${t('prLab')}</h1><p class="sum">${t('labSum')}</p></header>
+   <div class="meter-block"><div class="row-between"><span class="label">${t('labFound')}</span><span class="mono tnum" id="labCount">${n} / ${LAB.length}</span></div><div class="bar"><span style="width:${n/LAB.length*100}%"></span></div></div>
+   ${LAB.map((l,i)=>{const [title,ctx,why]=text(i),pick=st.lab[i],seen=pick!==undefined;
+    return `<section class="sec lab" data-lab="${i}"><div class="row-between"><span class="label">${num(i)} · ${esc(l.lang)}</span>${seen?`<span class="badge ${solved(i)?'badge--pass':'badge--fail'}">${solved(i)?t('correctB'):t('wrongB')}</span>`:''}</div>
+     <h2>${esc(title)}</h2><p>${esc(ctx)}</p>
+     <div class="lab__code" role="group" aria-label="${esc(t('labPick'))}">${l.code.split('\n').map((line,j)=>{const isBug=seen&&l.bug.includes(j),isMiss=seen&&j===pick&&!isBug;
+      return `<button type="button" class="ln ${isBug?'is-right':isMiss?'is-wrong':''}" data-l="${j}" ${seen?'disabled':''}><span class="n">${isBug?'✓':isMiss?'✕':j+1}</span><span>${esc(line)}</span></button>`}).join('')}</div>
+     ${seen?`<p class="q__why" tabindex="-1"><b>${solved(i)?t('correct'):t('notQuite')}</b> ${esc(why)}</p><h3>${t('labFix')}</h3><pre class="code">${esc(l.fix)}</pre>
+      <div class="actions"><button class="btn btn--secondary btn--sm" type="button" data-again>${t('tryAgain')}</button><a class="btn btn--ghost btn--sm" href="#${l.m}">${t('labModule')}: ${esc(MODULES[idx(l.m)].title)}</a></div>`:`<p class="empty empty--md">${t('labPick')}</p>`}</section>`}).join('')}</div>`;
+  const redraw=(i,sel)=>{save();const y=scrollY;labPage();scrollTo(0,y);main.querySelector(`[data-lab="${i}"] ${sel}`).focus({preventScroll:true});};
+  main.querySelectorAll('[data-lab]').forEach(el=>{const i=+el.dataset.lab;
+    el.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{st.lab[i]=+b.dataset.l;redraw(i,'.q__why');});
+    const again=el.querySelector('[data-again]');if(again)again.onclick=()=>{delete st.lab[i];redraw(i,'.ln');};});
 }
 let fc={track:'all',order:null,i:0,flipped:false};
 function flashcards(){
@@ -191,13 +233,16 @@ function flashcards(){
   fcKeys=e=>{if(route()!=='flashcards'||e.target.matches('input'))return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);};
 }
 let fcKeys=null;document.addEventListener('keydown',e=>fcKeys&&fcKeys(e));
+/* the study path and the modules share one progress: each step links to its modules and shows which are done */
+function pathLinks(i){return `<div class="chips path__links">${PATH_LINKS[i].map(id=>{const m=MODULES[idx(id)],p=m?null:practice().find(x=>x.id===id);
+  return `<a class="chip" href="#${id}">${m&&st.done[id]?`<span aria-label="${t('doneAria')}">✓</span> `:''}${esc(m?m.title:p.title)}</a>`}).join('')}</div>`;}
 function checkPage(kind){
   const items=kind==='fw'?FRAMEWORK_CHECKS:STUDY_PATH,store=st[kind],n=items.filter((x,i)=>store[i]).length;
   const title=kind==='fw'?t('prFw'):t('prPath');
   const sum=kind==='fw'?t('fwSum'):t('pathSum');
   main.innerHTML=`<div class="wrap"><header class="mod-head"><span class="label">${t('practice')}</span><h1>${title}</h1><p class="sum">${sum}</p></header>
    <div class="meter-block"><div class="row-between"><span class="label">${t('completed')}</span><span class="mono tnum">${n} / ${items.length}</span></div><div class="bar"><span style="width:${n/items.length*100}%"></span></div></div>
-   <ul class="checklist">${items.map((t,i)=>`<li><label class="check"><input type="checkbox" id="${kind}-${i}" data-i="${i}" ${store[i]?'checked':''}><span>${kind==='path'?`<span class="mono idx">${num(i)}</span>`:''}${esc(t)}</span></label></li>`).join('')}</ul>
+   <ul class="checklist">${items.map((t,i)=>`<li><label class="check"><input type="checkbox" id="${kind}-${i}" data-i="${i}" ${store[i]?'checked':''}><span>${kind==='path'?`<span class="mono idx">${num(i)}</span>`:''}${esc(t)}</span></label>${kind==='path'?pathLinks(i):''}</li>`).join('')}</ul>
    ${kind==='fw'?CO('tip',t('tip'),t('fwTip')):''}</div>`;
   main.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{store[c.dataset.i]=c.checked;save();const y=scrollY;checkPage(kind);scrollTo(0,y);const el=document.getElementById(c.id);el&&el.focus();});
 }
@@ -243,7 +288,7 @@ function picker(){
 /* ---------- exams ---------- */
 const FINAL={n:40,mins:60,pass:.65,quota:{found:5,tools:8,frame:8,qual:6,ai:7,cert:6}};
 const TRACK_EXAM_N=15;
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const shuffle=(a,rnd=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function pool(track){
   const out=[];
   MODULES.filter(m=>m.track===track).forEach(m=>m.quiz.forEach(q=>out.push(Object.assign({t:track,mod:m.id},q))));
@@ -274,10 +319,13 @@ function loadExam(){
   }catch(e){return null;}
 }
 exam=loadExam();
+/* a copy of the question with its options in random order and the answer moved along */
+function mixOptions(q){const p=shuffle([...q.o.keys()]),at=i=>p.indexOf(i);return {...q,o:p.map(i=>q.o[i]),a:isMulti(q)?q.a.map(at):at(q.a)};}
 function startExam(kind){
   let items;
   if(kind==='final'){items=[];for(const t in FINAL.quota)items.push(...shuffle(pool(t)).slice(0,FINAL.quota[t]));items=shuffle(items);}
   else items=shuffle(pool(kind)).slice(0,TRACK_EXAM_N);
+  items=items.map(mixOptions);
   exam={kind,items,ans:{},flag:{},start:Date.now(),deadline:kind==='final'?Date.now()+FINAL.mins*60000:null,done:false,confirm:false,filter:'wrong'};
   saveExam();
   const h='exam-'+kind;if(route()===h)render();else location.hash=h;
@@ -390,7 +438,7 @@ function route(){const h=location.hash.slice(1);return h||'home';}
 function render(){
   const r=route();fcKeys=null;clearInterval(timerId);
   if(idx(r)>-1)module(r);
-  else if(r==='quiz')mixedQuiz();else if(r==='flashcards')flashcards();else if(r==='picker')picker();
+  else if(r==='quiz')mixedQuiz(mixed&&mixed.mode!=='wrong'?mixed.mode:'all');else if(r==='quiz-mistakes')mixedQuiz('wrong');else if(r==='lab')labPage();else if(r==='flashcards')flashcards();else if(r==='picker')picker();
   else if(r==='exams')examsHub();else if(r.startsWith('exam-')&&(r==='exam-final'||TRACKS.some(t=>'exam-'+t.id===r)))examView(r.slice(5));
   else if(r==='checklist')checkPage('fw');else if(r==='path')checkPage('path');
   else if(r==='resources')resourcesPage();else if(r==='career')careerPage();else home();
@@ -419,13 +467,17 @@ const orMerge=(a,b)=>{const o={...a};for(const k in b)o[k]=!!(a[k]||b[k]);return
 function mergeProgress(a,b){
   const seen=new Set();
   const hist=[...a.hist,...b.hist].sort((x,y)=>x.at-y.at).filter(h=>{const k=h.kind+':'+h.at;if(seen.has(k))return false;seen.add(k);return true;}).slice(-10);
-  return {done:orMerge(a.done,b.done),fw:orMerge(a.fw,b.fw),path:orMerge(a.path,b.path),ans:{...a.ans,...b.ans},pk:{...a.pk,...b.pk},hist};
+  return {done:orMerge(a.done,b.done),fw:orMerge(a.fw,b.fw),path:orMerge(a.path,b.path),ans:{...a.ans,...b.ans},try:{...a.try,...b.try},pk:{...a.pk,...b.pk},lab:{...a.lab,...b.lab},hist};
 }
 const flash=(b,msg,base)=>{b.textContent=msg;say(msg);setTimeout(()=>{b.textContent=t(base);},3000);};
+/* the Claude artifact viewer blocks ordinary downloads and offers its own; everywhere else window.claude does not exist */
+let viewerSave=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{viewerSave=d;},()=>{});}catch(e){}
 $('#exportBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify({app:BACKUP_APP,version:1,exported:new Date().toISOString(),data:st},null,1)],{type:'application/json'});
+  const json=JSON.stringify({app:BACKUP_APP,version:1,exported:new Date().toISOString(),data:st},null,1),name='automation-hub-progress-'+new Date().toISOString().slice(0,10)+'.json';
+  const blob=new Blob([json],{type:'application/json'});
+  if(viewerSave){Promise.resolve(viewerSave.save({filename:name,data:blob})).catch(()=>{});return;}   // the reader may decline
   const a=document.createElement('a'),url=URL.createObjectURL(blob);
-  a.href=url;a.download='automation-hub-progress-'+new Date().toISOString().slice(0,10)+'.json';
+  a.href=url;a.download=name;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -440,6 +492,6 @@ $('#importFile').onchange=async e=>{
   }catch(err){flash(b,t('importBad'),'importProgress');}
 };
 let armed=false;$('#resetBtn').onclick=()=>{const b=$('#resetBtn');if(!armed){armed=true;b.textContent=t('confirmReset');setTimeout(()=>{armed=false;b.textContent=t('resetProgress')},3000);return;}
-  st={done:{},ans:{},fw:{},path:{},pk:{},hist:[]};exam=null;saveExam();save();armed=false;b.textContent=t('progressReset');renderToc();render();};
-renderToc();render();
+  st=empty();exam=null;mixed=null;saveExam();save();armed=false;b.textContent=t('progressReset');renderToc();render();};
+loadState();renderToc();render();
 })();

@@ -39,7 +39,7 @@ add('selenium',
  ['Lokatory względne i page object w Javie',`${P(0)}
 <p>Lokatory względne (<code class="i">above</code>, <code class="i">below</code>, <code class="i">toLeftOf</code>, <code class="i">toRightOf</code>, <code class="i">near</code>) pomagają, gdy element nie ma dobrego atrybutu, ale zależą od układu, więc najpierw preferuj ID, atrybuty testowe lub nazwy dostępne.</p>`],
  ['Selenium i AI',`<p>Sam Selenium nie ma wbudowanego AI, ale jego ekosystem tak:</p>
-${UL(['<b>Healenium</b>: otwarta biblioteka opakowująca WebDriver, która przy błędzie lokatora wybiera najbardziej podobny element z ostatniego udanego przebiegu.','<b>Platformy komercyjne</b> (Katalon, Testim, Mabl i inne) dodają samonaprawianie i generowanie na bazie wykonania w stylu WebDriver.','<b>Vibium</b>: nowy projekt twórcy Selenium, oparty na WebDriver BiDi, dla agentów AI i ludzi. Ma w tym kursie własny moduł.'])}`]);
+${UL(['<b>Selenium MCP</b> (<code class="i">@selenium/mcp</code>): własny serwer MCP projektu, wciąż na wczesnym etapie. Agent steruje przeglądarką przez migawki drzewa dostępności, więc nie musi zgadywać selektorów.','<b>Healenium</b>: otwarta biblioteka opakowująca WebDriver, która przy błędzie lokatora wybiera najbardziej podobny element z ostatniego udanego przebiegu.','<b>Platformy komercyjne</b> (Katalon, Testim, Mabl i inne) dodają samonaprawianie i generowanie na bazie wykonania w stylu WebDriver.','<b>Vibium</b>: nowy projekt twórcy Selenium, oparty na WebDriver BiDi, dla agentów AI i ludzi. Ma w tym kursie własny moduł.'])}`]);
 
 /* ---------- v6: praktyczne ćwiczenia, ściągawki i przygotowanie do kariery ---------- */
 add('playwright',
@@ -81,7 +81,7 @@ ${T(['Warstwa','Na jakie pytanie odpowiada','Przykłady'],[
  ],
  quiz:[
   ['Które narzędzie służy do natywnych aplikacji iOS i Android przez protokół WebDriver?',['Puppeteer','Appium','Karate','TestCafe'],'Appium rozszerza WebDriver na aplikacje natywne, hybrydowe i mobilne webowe.'],
-  ['Co w stosie Cucumber → Serenity → Selenium → Grid zapewnia Cucumber?',['Sterowanie przeglądarką','Zdalną infrastrukturę','Warstwę specyfikacji: scenariusze w Gherkin','Tylko raporty HTML'],'Cucumber zamienia scenariusze Gherkin na wywołania kroków; pracę z przeglądarką wykonują sterownik i grid.'],
+  ['Co w stosie Cucumber → Serenity → Selenium → Grid zapewnia Cucumber?',['Sterowanie przeglądarką przez WebDriver','Zdalne maszyny, na których działają przeglądarki','Warstwę specyfikacji: scenariusze w Gherkin','Tylko raporty HTML'],'Cucumber zamienia scenariusze Gherkin na wywołania kroków; pracę z przeglądarką wykonują sterownik i grid.'],
   ['Zespół Java chce testów API z minimum kodu i wbudowanym dopasowaniem JSON. Co pasuje najlepiej?',['Karate','Puppeteer','Nightwatch','Testy komponentów Cypress'],'Karate to DSL na JVM stworzony do testów API z wbudowanymi asercjami JSON.'],
  ]};
 
@@ -108,8 +108,8 @@ ${T(['Część','Co robi'],[
  ],
  quiz:[
   ['Czego Katalon Studio używa pod spodem do sterowania przeglądarkami?',['Własnego silnika przeglądarki','Selenium WebDriver','Cypress','Tylko Puppeteer'],'Katalon jest zbudowany na Selenium dla webu i Appium dla mobile, z własnym IDE i słowami kluczowymi na wierzchu.'],
-  ['Dlaczego Katalon trzyma lokatory w Object Repository?',['By testy działały szybciej','By zmieniony element poprawić w jednym miejscu dla wszystkich testów, które go używają','Bo Groovy nie przechowuje ciągów','By szyfrować hasła'],'Centralne lokatory to ta sama idea co page objects: jedna zmiana naprawia wiele testów.'],
-  ['Czego potrzeba, by uruchamiać testy Katalon z serwera CI?',['Niczego poza Studio','Runtime Engine (KRE) z licencją','Konta Cypress Cloud','Selenium IDE'],'Uruchamianie z wiersza poleceń w CI używa Katalon Runtime Engine, który jest licencjonowany.'],
+  ['Dlaczego Katalon trzyma lokatory w Object Repository?',['Żeby testy działały szybciej w każdej przeglądarce','Zmieniony element poprawia się wtedy w jednym miejscu','Bo Groovy nie potrafi trzymać tekstu w zmiennych','By szyfrować hasła'],'Centralne lokatory to ta sama idea co page objects: jedna zmiana naprawia wiele testów.'],
+  ['Czego potrzeba, by uruchamiać testy Katalon z serwera CI?',['Nic poza darmową aplikacją Studio','Runtime Engine (KRE) z licencją','Konto Cypress Cloud i klucz projektu','Selenium IDE'],'Uruchamianie z wiersza poleceń w CI używa Katalon Runtime Engine, który jest licencjonowany.'],
  ]};
 
 M['applitools']={title:'Applitools i Visual AI',
@@ -136,8 +136,8 @@ ${P(1)}
  ],
  quiz:[
   ['Nagłówki na stronie z wiadomościami zmieniają się co godzinę, ale układ musi pozostać ten sam. Jaki poziom dopasowania?',['Exact','Strict','Layout','Żaden'],'Layout sprawdza strukturę i wyrównanie, ignorując zmieniający się tekst i obrazy.'],
-  ['Jak Ultrafast Grid szybko pokrywa wiele przeglądarek?',['Uruchamia pełny test osobno dla każdej przeglądarki na lokalnych maszynach','Przechwytuje DOM i CSS raz i renderuje je w wielu przeglądarkach w chmurze','Robi tylko jeden zrzut ekranu','Konwertuje testy na Selenium'],'Przechwyć raz, renderuj wszędzie: test funkcjonalny działa jeden raz.'],
-  ['Jakie jest główne niebezpieczeństwo przy przeglądzie wzorców wizualnych?',['Pulpit jest wolny','Zaakceptowanie prawdziwego błędu jako nowego wzorca','Za dużo poziomów dopasowania','Zrzuty ekranu są za duże'],'Po akceptacji błąd staje się oczekiwanym wynikiem, a kolejne przebiegi przechodzą.'],
+  ['Jak Ultrafast Grid szybko pokrywa wiele przeglądarek?',['Uruchamia pełny test osobno dla każdej przeglądarki na lokalnych maszynach','Zapisuje stronę raz i renderuje ją w wielu przeglądarkach','Robi jeden zrzut i skaluje go do każdej z przeglądarek','Konwertuje testy na Selenium'],'Przechwyć raz, renderuj wszędzie: test funkcjonalny działa jeden raz.'],
+  ['Jakie jest główne niebezpieczeństwo przy przeglądzie wzorców wizualnych?',['Wolniejszy panel, gdy zrzutów ekranu jest bardzo dużo','Zaakceptowanie prawdziwego błędu jako nowego wzorca','Wybór spośród zbyt wielu poziomów dopasowania','Zrzuty ekranu są za duże'],'Po akceptacji błąd staje się oczekiwanym wynikiem, a kolejne przebiegi przechodzą.'],
  ]};
 
 M['vibium']={title:'Vibium: automatyzacja przeglądarki na erę AI',
@@ -160,8 +160,8 @@ ${CO('note','Najpierw sprawdź','Vibium jest nowy, a jego API wciąż się zmien
  ],
  quiz:[
   ['Na jakim protokole zbudowany jest Vibium?',['Tylko klasyczny HTTP WebDriver','WebDriver BiDi','Wewnątrzprzeglądarkowy runner Cypress','Microsoft UI Automation'],'Vibium używa protokołu W3C WebDriver BiDi przez WebSockety.'],
-  ['Co pozwala asystentowi AI sterować przeglądarką Vibium?',['Rozszerzenie Chrome','Jego wbudowany serwer MCP','Selenium Grid','Wtyczka Katalon'],'Plik binarny Vibium udostępnia serwer MCP, z którym mogą łączyć się asystenci.'],
-  ['Kto stworzył Vibium?',['Założyciele Cypress','Jason Huggins, twórca Selenium i Appium','Zespół Playwright w Microsofcie','Katalon'],'Vibium to projekt Jasona Hugginsa, po Selenium (2004) i Appium (2012).'],
+  ['Co pozwala asystentowi AI sterować przeglądarką Vibium?',['Rozszerzenie przeglądarki Chrome','Jego wbudowany serwer MCP','Endpoint Selenium Grid','Wtyczka Katalon'],'Plik binarny Vibium udostępnia serwer MCP, z którym mogą łączyć się asystenci.'],
+  ['Kto stworzył Vibium?',['Założyciele Cypress','Jason Huggins, twórca Selenium','Zespół Playwright w Microsofcie','Firma, która stworzyła Katalon'],'Vibium to projekt Jasona Hugginsa, po Selenium (2004) i Appium (2012).'],
  ]};
 
 M['ai-test-automation']={title:'AI w automatyzacji testów w praktyce',
@@ -172,12 +172,12 @@ M['ai-test-automation']={title:'AI w automatyzacji testów w praktyce',
    ['Generowanie','Kroki w zwykłym języku lub przeszukanie aplikacji stają się kodem testu','Agent generator Playwright, cy.prompt(), asystent AI Katalon, Applitools Autonomous'],
    ['Samonaprawianie','Zepsuty lokator jest zastępowany najlepszym dopasowaniem','Katalon, bufor cy.prompt(), Healenium, agent uzdrowiciel Playwright'],
    ['Visual AI','Ekrany są porównywane tak, jak zrobiłby to człowiek','Applitools Eyes'],
-   ['Przeglądanie przez agenta','Asystent steruje prawdziwą przeglądarką przez MCP','Playwright MCP, Vibium'],
+   ['Przeglądanie przez agenta','Asystent steruje prawdziwą przeglądarką przez MCP','Playwright MCP, Selenium MCP, Vibium'],
    ['Analiza','Błędy są grupowane i sugerowana jest prawdopodobna przyczyna','Pulpity w chmurze, wykrywanie niestabilnych testów']])],
   ['Narzędzia obok siebie',T(['Narzędzie','Funkcje AI','Gdzie działa'],[
    ['Playwright','Serwer MCP; agenci planista, generator i uzdrowiciel tworzący zwykły kod testów','Twoja maszyna i CI; open source'],
    ['Cypress','Kroki w zwykłym języku cy.prompt() z naprawą z bufora i przez AI','Wymaga Cypress Cloud'],
-   ['Selenium','Brak wbudowanych; Healenium i warstwy komercyjne dodają naprawy','Twoja infrastruktura'],
+   ['Selenium','Oficjalny serwer MCP (wczesna wersja); Healenium i warstwy komercyjne dodają naprawy','Twoja infrastruktura'],
    ['Katalon','Samonaprawianie, Smart Wait, asystent AI, TrueTest z sesji użytkowników','Platforma Katalon; płatne plany'],
    ['Applitools','Visual AI, testy Autonomous zwykłym angielskim','Chmura Applitools'],
    ['Vibium','Wbudowany serwer MCP; zaprojektowany dla agentów i ludzi','Twoja maszyna; open source']])],
@@ -191,9 +191,9 @@ M['ai-test-automation']={title:'AI w automatyzacji testów w praktyce',
    ['Koszty rosną z każdym wywołaniem AI','Buforuj wyniki; wywołuj model tylko przy zmianach']])+CO('risk','Ryzyko','AI, które zmienia czerwony test w zielony, niczego nie naprawiło, dopóki człowiek nie potwierdzi, że produkt działa poprawnie. Celem jest mniej fałszywych błędów, a nie mniej błędów.')],
  ],
  quiz:[
-  ['Uzdrowiciel AI zmienił lokator i test zamówienia znów przechodzi. Co powinno się stać dalej?',['Nic, test jest zielony','Człowiek przegląda naprawę, bo sama zmiana UI może być błędem','Usunąć historię starych lokatorów','Wyłączyć naprawy wszędzie'],'Naprawa to propozycja. UI zmienił się z jakiegoś powodu, a ten powód może być defektem.'],
+  ['Uzdrowiciel AI zmienił lokator i test zamówienia znów przechodzi. Co powinno się stać dalej?',['Nic: test jest zielony, więc zmiana jest w porządku','Człowiek sprawdza zmianę, bo nowe UI może być błędem','Usunąć starą historię lokatorów, by się nie myliła','Wyłączyć naprawy wszędzie'],'Naprawa to propozycja. UI zmienił się z jakiegoś powodu, a ten powód może być defektem.'],
   ['Agenci AI którego narzędzia tworzą zwykłe pliki testów, które commitujesz do repozytorium?',['Agenci testowi Playwright','Applitools Ultrafast Grid','Katalon TestOps','Selenium Grid'],'Planista, generator i uzdrowiciel tworzą i edytują zwykły kod Playwright.'],
-  ['Po co commitować kod testów wygenerowany przez AI, zamiast generować go przy każdym przebiegu?',['Generowanie jest niedeterministyczne, więc każdy przebieg mógłby testować coś innego','Wymaga tego git','Modele nie działają w CI','To spowalnia testy'],'Chodzi o stabilny, przejrzany test. Generowanie przy każdym przebiegu sprawia, że wyników nie da się porównać.'],
+  ['Po co commitować kod testów wygenerowany przez AI, zamiast generować go przy każdym przebiegu?',['Każda nowa generacja może testować co innego','Git wymaga co najmniej jednego commita na test','Modeli nie da się wywołać z pipeline’u CI','Testy generowane na nowo są zawsze wolniejsze'],'Chodzi o stabilny, przejrzany test. Generowanie przy każdym przebiegu sprawia, że wyników nie da się porównać.'],
  ]};
 
 if(TR.pl.tracks)TR.pl.tracks.tools=['Narzędzia','Playwright, Cypress, Selenium, Katalon, Applitools, Vibium i szerszy krajobraz frameworków.'];

@@ -125,8 +125,8 @@ M('selenium').sections.push(
   }
 }</pre>
 <p>Relative locators (<code class="i">above</code>, <code class="i">below</code>, <code class="i">toLeftOf</code>, <code class="i">toRightOf</code>, <code class="i">near</code>) help when an element has no good attribute, but they depend on layout, so prefer IDs, test attributes or accessible names first.</p>`),
- S('Selenium and AI',`<p>Selenium itself has no built-in AI, but its ecosystem does:</p>
-${UL(['<b>Healenium</b>: an open-source library that wraps WebDriver and, when a locator fails, picks the most similar element from the last passing run.','<b>Commercial platforms</b> (Katalon, Testim, Mabl and others) add self-healing and generation on top of WebDriver-style execution.','<b>Vibium</b>: a new project by Selenium’s creator, built on WebDriver BiDi for both AI agents and people. It has its own module in this hub.'])}`),
+ S('Selenium and AI',`<p>WebDriver itself has no built-in AI, but the project and its ecosystem do:</p>
+${UL(['<b>Selenium MCP</b> (<code class="i">@selenium/mcp</code>): the project’s own MCP server, still early. A coding agent drives the browser through accessibility snapshots, so it never has to guess a selector.','<b>Healenium</b>: an open-source library that wraps WebDriver and, when a locator fails, picks the most similar element from the last passing run.','<b>Commercial platforms</b> (Katalon, Testim, Mabl and others) add self-healing and generation on top of WebDriver-style execution.','<b>Vibium</b>: a new project by Selenium’s creator, built on WebDriver BiDi for both AI agents and people. It has its own module in this hub.'])}`),
 );
 addSrc('selenium','semgr2','segrid','serel','healenium');
 
@@ -157,7 +157,7 @@ ${T(['Layer','Question it answers','Examples'],[
  ],
  quiz:[
   {q:'Which tool is designed for native iOS and Android apps through the WebDriver protocol?',o:['Puppeteer','Appium','Karate','TestCafe'],a:1,why:'Appium extends WebDriver to native, hybrid and mobile-web apps.'},
-  {q:'In a stack of Cucumber → Serenity → Selenium → Grid, what does Cucumber provide?',o:['Browser control','Remote infrastructure','The specification layer: scenarios in Gherkin','HTML reporting only'],a:2,why:'Cucumber turns Gherkin scenarios into step calls; the driver and grid do the browser work.'},
+  {q:'In a stack of Cucumber → Serenity → Selenium → Grid, what does Cucumber provide?',o:['Control of the browser through WebDriver','The remote machines on which the browsers run','The specification layer: scenarios in Gherkin','HTML reporting only'],a:2,why:'Cucumber turns Gherkin scenarios into step calls; the driver and grid do the browser work.'},
   {q:'Your Java team wants API tests with minimal code and built-in JSON matching. Best fit?',o:['Karate','Puppeteer','Nightwatch','Cypress component testing'],a:0,why:'Karate is a JVM DSL made for API tests with built-in JSON assertions.'},
  ],src:['wdio','robot','cucumber','appium','karate']};
 
@@ -191,8 +191,8 @@ WebUI.closeBrowser()</pre>
  ],
  quiz:[
   {q:'What does Katalon Studio use under the hood to drive web browsers?',o:['Its own browser engine','Selenium WebDriver','Cypress','Puppeteer only'],a:1,why:'Katalon is built on Selenium for web and Appium for mobile, with its own IDE and keywords on top.'},
-  {q:'Why does Katalon keep locators in an Object Repository?',o:['To make tests run faster','So a changed element is fixed in one place for every test that uses it','Because Groovy cannot hold strings','To encrypt passwords'],a:1,why:'Central locators follow the same idea as page objects: one change, many tests fixed.'},
-  {q:'What do you need to run Katalon tests from a CI server?',o:['Nothing beyond Studio','The Runtime Engine (KRE) with a licence','A Cypress Cloud account','Selenium IDE'],a:1,why:'Command-line execution in CI uses Katalon Runtime Engine, which is licensed.'},
+  {q:'Why does Katalon keep locators in an Object Repository?',o:['To make the tests run faster in every browser','A changed element is then fixed in one place','Because Groovy cannot hold strings in variables','To encrypt passwords'],a:1,why:'Central locators follow the same idea as page objects: one change, many tests fixed.'},
+  {q:'What do you need to run Katalon tests from a CI server?',o:['Nothing beyond the free Studio app','The Runtime Engine (KRE) with a licence','A Cypress Cloud account and a project key','Selenium IDE'],a:1,why:'Command-line execution in CI uses Katalon Runtime Engine, which is licensed.'},
  ],src:['katalon','katrn','katwiki']};
 
 /* ---------- new module: Applitools ---------- */
@@ -230,8 +230,8 @@ cy.eyesClose();</pre>
  ],
  quiz:[
   {q:'A news page’s headlines change every hour but the layout must stay the same. Which match level?',o:['Exact','Strict','Layout','None needed'],a:2,why:'Layout checks structure and alignment while ignoring changing text and images.'},
-  {q:'How does the Ultrafast Grid cover many browsers quickly?',o:['It runs the full test once per browser on local machines','It captures the DOM and CSS once and renders it on many browsers in the cloud','It only takes one screenshot','It converts tests to Selenium'],a:1,why:'Capture once, render everywhere: the functional test runs one time.'},
-  {q:'What is the main danger in a visual baseline review?',o:['The dashboard is slow','Accepting a real bug as the new baseline','Too many match levels','Screenshots are too large'],a:1,why:'Once accepted, the bug becomes the expected result and future runs pass.'},
+  {q:'How does the Ultrafast Grid cover many browsers quickly?',o:['It runs the full test once per browser on local machines','It captures the page once and renders it in many browsers','It takes one screenshot and resizes it for each browser','It converts tests to Selenium'],a:1,why:'Capture once, render everywhere: the functional test runs one time.'},
+  {q:'What is the main danger in a visual baseline review?',o:['The dashboard gets slow with many screenshots','Accepting a real bug as the new baseline','Choosing between too many match levels','Screenshots are too large'],a:1,why:'Once accepted, the bug becomes the expected result and future runs pass.'},
  ],src:['apeyes','apauto','apblog']};
 
 /* ---------- new module: Vibium ---------- */
@@ -267,8 +267,8 @@ ${CO('note','Check first','Vibium is new and its API is still changing. Treat th
  ],
  quiz:[
   {q:'Which protocol is Vibium built on?',o:['Classic HTTP WebDriver only','WebDriver BiDi','Cypress’s in-browser runner','Microsoft UI Automation'],a:1,why:'Vibium speaks the W3C WebDriver BiDi protocol over WebSockets.'},
-  {q:'What lets an AI coding assistant drive Vibium’s browser?',o:['A Chrome extension','Its built-in MCP server','Selenium Grid','A Katalon plugin'],a:1,why:'The Vibium binary exposes an MCP server that assistants can connect to.'},
-  {q:'Who created Vibium?',o:['The Cypress founders','Jason Huggins, creator of Selenium and Appium','The Playwright team at Microsoft','Katalon'],a:1,why:'Vibium is Jason Huggins’ project, following Selenium (2004) and Appium (2012).'},
+  {q:'What lets an AI coding assistant drive Vibium’s browser?',o:['A Chrome browser extension','Its built-in MCP server','A Selenium Grid endpoint','A Katalon plugin'],a:1,why:'The Vibium binary exposes an MCP server that assistants can connect to.'},
+  {q:'Who created Vibium?',o:['The Cypress founders','Jason Huggins, Selenium’s creator','The Playwright team at Microsoft','The company behind Katalon'],a:1,why:'Vibium is Jason Huggins’ project, following Selenium (2004) and Appium (2012).'},
  ],src:['vibium','vibguild','bidi']};
 
 /* ---------- new module: AI in test automation ---------- */
@@ -280,12 +280,12 @@ const AI_AUTOMATION={id:'ai-test-automation',track:'ai',title:'AI in test automa
    ['Generation','Plain-language steps or an app crawl become test code','Playwright generator agent, cy.prompt(), Katalon AI assistant, Applitools Autonomous'],
    ['Self-healing','A broken locator is replaced by the best match','Katalon, cy.prompt() caching, Healenium, Playwright healer agent'],
    ['Visual AI','Screens are compared like a person would','Applitools Eyes'],
-   ['Agent browsing','An assistant drives a real browser through MCP','Playwright MCP, Vibium'],
+   ['Agent browsing','An assistant drives a real browser through MCP','Playwright MCP, Selenium MCP, Vibium'],
    ['Analysis','Failures are grouped and a likely cause is suggested','Cloud dashboards, flaky-test detection']])),
   S('The tools side by side',T(['Tool','AI features','Runs where'],[
    ['Playwright','MCP server; planner, generator and healer agents that output normal test code','Your machine and CI; open source'],
    ['Cypress','cy.prompt() natural-language steps with cached and AI healing','Needs Cypress Cloud'],
-   ['Selenium','None built in; Healenium and commercial layers add healing','Your infrastructure'],
+   ['Selenium','Official MCP server (early); Healenium and commercial layers add healing','Your infrastructure'],
    ['Katalon','Self-healing, Smart Wait, AI assistant, TrueTest from user sessions','Katalon platform; paid tiers'],
    ['Applitools','Visual AI, Autonomous plain-English tests','Applitools cloud'],
    ['Vibium','MCP server built in; designed for agents and people','Your machine; open source']])),
@@ -299,9 +299,9 @@ const AI_AUTOMATION={id:'ai-test-automation',track:'ai',title:'AI in test automa
    ['Costs grow with each AI call','Cache results; call the model only on change']])+CO('risk','Risk','An AI that makes a red test green has not fixed anything until a person confirms the product is right. The goal is fewer false failures, not fewer failures.')),
  ],
  quiz:[
-  {q:'An AI healer changed a locator and the checkout test passes again. What should happen next?',o:['Nothing, the test is green','A person reviews the heal, because the UI change itself may be a bug','Delete the old locator history','Turn healing off everywhere'],a:1,why:'A heal is a proposal. The UI changed for a reason, and that reason may be a defect.'},
+  {q:'An AI healer changed a locator and the checkout test passes again. What should happen next?',o:['Nothing: the test is green, so the change is fine','A person reviews it: the UI change may be a bug','Delete the old locator history to avoid confusion','Turn healing off everywhere'],a:1,why:'A heal is a proposal. The UI changed for a reason, and that reason may be a defect.'},
   {q:'Which tool’s AI agents output ordinary test files you commit to the repository?',o:['Playwright test agents','Applitools Ultrafast Grid','Katalon TestOps','Selenium Grid'],a:0,why:'The planner, generator and healer produce and edit normal Playwright test code.'},
-  {q:'Why commit AI-generated test code instead of regenerating it on each run?',o:['Generation is non-deterministic, so each run could test something different','Git needs it','Models cannot run in CI','It makes tests slower'],a:0,why:'A stable, reviewed test is the point. Regenerating every run makes results incomparable.'},
+  {q:'Why commit AI-generated test code instead of regenerating it on each run?',o:['Each new generation could test something else','Git needs at least one commit for each test','Models cannot be called from a CI pipeline','Regenerated tests always run more slowly'],a:0,why:'A stable, reviewed test is the point. Regenerating every run makes results incomparable.'},
  ],src:['pwagents','pwmcp','cyprompt','apeyes','katalon','vibium','mcp','healenium']};
 
 MODULES.splice(MODULES.findIndex(m=>m.id==='api-testing')+1,0,FW_LANDSCAPE,KATALON,APPLITOOLS,VIBIUM);

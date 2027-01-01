@@ -1,12 +1,13 @@
 # Automation Hub pipeline.
 #   verify  fast checks: generated files match their sources, colours meet WCAG AA, translations line up
-#   test    browser smoke test of the built hub and the component gallery, plus the all-routes integrity test
+#   test    browser tests of the built hub and the component gallery
 #   deploy  publish the hub and the design-system gallery to GitLab Pages (default branch only)
 
 stages: [verify, test, deploy]
 
 default:
-  image: node:22-bookworm
+  # pinned by digest so the image cannot change unnoticed; refresh it on purpose (docker hub: library/node, tag 22-bookworm, read 1 Jan 2027)
+  image: node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
   interruptible: true
 
 workflow:
@@ -42,15 +43,13 @@ translations:
   stage: verify
   script:
     # every translation must match the English structure
-    - node tools/check-i18n.js 1-learning-hub/source
+    - node tools/check-i18n.js
 
 hub-build:
   stage: verify
   script:
     # the committed single-file hub must equal a fresh build of the sources
-    - (cd 1-learning-hub/source && sh build.sh)   # build.sh must run from its own folder
-    - git diff --exit-code -- 1-learning-hub/automation-hub.html
-      || (echo "automation-hub.html is stale. Run 'cd 1-learning-hub/source && sh build.sh' and commit the result." && exit 1)
+    - node tools/build-hub.js --check
 
 e2e:
   stage: test
@@ -59,8 +58,7 @@ e2e:
   script:
     - npm ci
     - npx playwright install --with-deps chromium
-    - npm run test:e2e
-    - npm run test:integrity   # every route in every language: ids, headings, names, links, 320px reflow
+    - npm run test:browser   # smoke, practice (quizzes, lab, CSP, tampered data) and integrity (every route in every language), side by side
 
 pages:
   stage: deploy

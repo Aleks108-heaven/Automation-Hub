@@ -43,7 +43,7 @@ const MODULES=[
  ],
  quiz:[
   {q:'Which of these does automation NOT solve on its own?',o:['Running the same regression checks after every commit','Deciding which scenarios are worth testing','Executing checks across several browsers','Capturing screenshots and traces on failure'],a:1,why:'Choosing scenarios is test design — a human judgement about risk and value. Automation executes checks; it doesn’t pick them.'},
-  {q:'What is a “weak oracle” problem?',o:['The test runner is too slow','The expected result is unclear, so automation may confidently verify the wrong thing','The assertion library has bugs','Tests run in the wrong order'],a:1,why:'An oracle is how you know the expected outcome. If it’s vague, a green run only proves the system matches a vague expectation.'},
+  {q:'What is a “weak oracle” problem?',o:['The test runner is too slow to finish inside the pipeline time limit','The expected result is unclear, so a check may confirm the wrong thing','The assertion library has a bug that turns some failures into passes','Tests run in the wrong order and overwrite each other’s data'],a:1,why:'An oracle is how you know the expected outcome. If it’s vague, a green run only proves the system matches a vague expectation.'},
  ],src:['wiki']},
 
 {id:'manual-vs-automated',track:'found',title:'Manual vs automated testing',min:6,
@@ -71,7 +71,7 @@ const MODULES=[
  ],
  quiz:[
   {q:'You need to verify a discount rule for 40 price combinations. Best level?',o:['End-to-end through the checkout UI','API/service tests, data-driven','Visual tests','Manual exploratory session'],a:1,why:'Many deterministic combinations of a business rule are a classic API/data-driven case. The UI adds time and brittleness, not confidence.'},
-  {q:'What is a smoke suite for?',o:['Exhaustive regression','Load testing','Establishing whether a build/environment is testable at all','Accessibility audits'],a:2,why:'Smoke = a small, fast, critical-path suite run first. If it fails, deeper testing is pointless.'},
+  {q:'What is a smoke suite for?',o:['Repeating the full regression before a release','Measuring how the system behaves under heavy load','Checking whether a build is testable at all','Auditing accessibility on the main pages'],a:2,why:'Smoke = a small, fast, critical-path suite run first. If it fails, deeper testing is pointless.'},
  ],src:['wiki']},
 
 /* ---------------- TOOLS ---------------- */
@@ -98,8 +98,8 @@ const MODULES=[
   S('Watch-outs',UL(['Generated tests become brittle if accepted without refactoring','Parallel tests collide through shared accounts, data or environments','Retries hide flakiness if you only watch final pass/fail','Browser binaries and CI dependencies must be version-managed','Too many E2E tests make slow suites'])+CO('tip','Tip','Treat Codegen output as a first draft: replace fragile selectors with role/label-based locators and pull repeated steps into fixtures or page objects.')),
  ],
  quiz:[
-  {q:'Which Playwright feature is the foundation of test isolation?',o:['Codegen','Browser contexts','HTML reporter','Projects'],a:1,why:'Each test gets its own browser context — a fresh, isolated session with separate cookies and storage.'},
-  {q:'Your suite is green, but the HTML report shows 14 tests passed only on retry. What does that tell you?',o:['Everything is fine','You have flaky tests being hidden by retries','Retries should be increased','The report is wrong'],a:1,why:'Pass-on-retry is a flakiness signal. Track retries separately from genuine passes and investigate them.'},
+  {q:'Which Playwright feature is the foundation of test isolation?',o:['Codegen recordings','Browser contexts','The HTML reporter','Projects in the config'],a:1,why:'Each test gets its own browser context — a fresh, isolated session with separate cookies and storage.'},
+  {q:'Your suite is green, but the HTML report shows 14 tests passed only on retry. What does that tell you?',o:['Everything is fine, because the final result is green','You have flaky tests being hidden by retries','The retry limit should be raised to cover more tests','The report is wrong'],a:1,why:'Pass-on-retry is a flakiness signal. Track retries separately from genuine passes and investigate them.'},
   {q:'Which command opens the interactive UI mode?',o:['npx playwright show-report','npx playwright test --headed','npx playwright test --ui','npm init playwright@latest'],a:2,why:'--ui opens UI mode for running, watching and debugging tests interactively.'},
  ],src:['pw']},
 
@@ -113,8 +113,8 @@ const MODULES=[
   S('Watch-outs',UL(['Separate what is free and local from what is paid cloud','Evaluate the browser architecture and cross-origin behaviour against your app','Stubbing too much lowers confidence that real integration works','Automatic waiting doesn’t fix application synchronisation problems','Cloud recording may capture sensitive test data'])+CO('risk','Risk','Recorded runs, screenshots and videos sent to a hosted service can contain personal or customer data. Review what you capture before enabling cloud recording.')),
  ],
  quiz:[
-  {q:'Which statement about Cypress is accurate?',o:['Everything, including orchestration and analytics, is open source','The local Cypress App is open source; Cypress Cloud adds paid hosted features','Cypress only supports component testing','Cypress requires Selenium Grid'],a:1,why:'The guide stresses separating the open-source local app from paid cloud and premium capabilities.'},
-  {q:'You stub every API response in your E2E suite. What’s the main risk?',o:['Tests become slower','You lose confidence that the real frontend–backend integration works','Cypress stops auto-waiting','Screenshots stop working'],a:1,why:'Stubs are great for edge cases, but a fully stubbed suite never exercises the real integration.'},
+  {q:'Which statement about Cypress is accurate?',o:['Everything, including orchestration and analytics, is open source','The local app is open source; Cypress Cloud adds paid features','Cypress only supports component testing','Cypress requires Selenium Grid'],a:1,why:'The guide stresses separating the open-source local app from paid cloud and premium capabilities.'},
+  {q:'You stub every API response in your E2E suite. What’s the main risk?',o:['Tests become slower because stubs add network delay','Real frontend–backend integration is never checked','Cypress stops auto-waiting for elements on the page','Screenshots stop working'],a:1,why:'Stubs are great for edge cases, but a fully stubbed suite never exercises the real integration.'},
  ],src:['cy']},
 
 {id:'selenium',track:'tools',title:'Selenium',min:10,
@@ -131,7 +131,7 @@ const MODULES=[
  ],
  quiz:[
   {q:'Which Selenium component handles parallel execution across machines?',o:['Selenium IDE','WebDriver','Selenium Grid','Selenium Manager'],a:2,why:'Grid routes WebDriver sessions to remote browser nodes for parallel and cross-platform runs.'},
-  {q:'Compared with Playwright, what does Selenium usually leave to you?',o:['Talking to the browser','The test runner, assertions, fixtures and reporting','Supporting multiple languages','Running in Chrome'],a:1,why:'Selenium focuses on browser automation; the surrounding framework is yours to assemble.'},
+  {q:'Compared with Playwright, what does Selenium usually leave to you?',o:['Talking to the browser through a driver','The test runner, assertions and reporting','Support for more than one programming language','Running in Chrome'],a:1,why:'Selenium focuses on browser automation; the surrounding framework is yours to assemble.'},
  ],src:['se']},
 
 {id:'compare-tools',track:'tools',title:'Comparing the three',min:6,
@@ -180,7 +180,7 @@ const MODULES=[
  ],
  quiz:[
   {q:'Where should a helper that creates a unique test user via the API live?',o:['Inside each test file','In the test-data manager / service layer','In the HTML reporter','In the Page Object for the login page'],a:1,why:'Test-data creation is a shared framework service, reused by many tests and kept out of UI abstractions.'},
-  {q:'What is the main purpose of a Page Object?',o:['Speed up the browser','Encapsulate locators and interactions so tests express intent','Replace assertions','Store test data'],a:1,why:'Page Objects hide selector mechanics. Assertions usually stay in the test so intent stays visible.'},
+  {q:'What is the main purpose of a Page Object?',o:['Speed up the browser by caching page elements','Hide locators and interactions from the tests','Replace the assertions that tests would contain','Store test data'],a:1,why:'Page Objects hide selector mechanics. Assertions usually stay in the test so intent stays visible.'},
  ],src:['yk']},
 
 {id:'framework-docs',track:'frame',title:'Framework documentation',min:7,
@@ -214,7 +214,7 @@ const MODULES=[
   S('Worked example: “a user can register”',OL(['<b>Requirement:</b> a user can register.','<b>Risk analysis:</b> duplicate account, invalid email, weak password rules, API/UI mismatch.','<b>API tests:</b> contract, status codes, validation, duplicate behaviour.','<b>UI test:</b> the critical user journey only.','<b>Test data:</b> a unique account per test.','<b>Assertion:</b> verify both application state and the user-visible result.','<b>Artifacts:</b> trace/screenshot on failure.','<b>CI:</b> registration smoke on pull requests.','<b>Regression:</b> broader registration matrix after merge / nightly.','<b>Maintenance:</b> update test and docs in the same change.'])+CO('note','Key idea','Notice the split: many checks at API level, one journey at UI level. That is the test pyramid in practice.')),
  ],
  quiz:[
-  {q:'In the registration example, why generate a unique account per test?',o:['To make reports prettier','So tests stay independent and can run in parallel without colliding','Because the API requires it','To slow tests down'],a:1,why:'Shared accounts are a top cause of flaky, order-dependent tests, especially in parallel.'},
+  {q:'In the registration example, why generate a unique account per test?',o:['So the reports show a different name for each test','So tests stay independent and can run in parallel','Because Playwright requires a new user per test','To slow tests down'],a:1,why:'Shared accounts are a top cause of flaky, order-dependent tests, especially in parallel.'},
  ],src:['pw','yk']},
 
 {id:'ci-cd',track:'frame',title:'CI/CD and continuous testing',min:8,
@@ -231,7 +231,7 @@ const MODULES=[
   S('CI risks',UL(['Tests pass locally but fail in CI due to environment differences','Parallel workers share mutable data','Secrets appear in logs or reports','Artifacts contain personal/customer data','Retries turn real failures into misleading green builds','Unstable tests cause alert fatigue — teams stop trusting CI'])+CO('risk','Risk','Once a team starts re-running red builds “until green”, CI has stopped being a signal. Fix or quarantine flaky tests with an owner and an expiry.')),
  ],
  quiz:[
-  {q:'Which suite best fits the pull-request stage?',o:['Full cross-browser regression','Lint + unit + smoke + selected E2E/API','Long-running compatibility suite','Nothing — test after merge'],a:1,why:'PR checks must be fast enough to run on every change while still catching regressions before merge.'},
+  {q:'Which suite best fits the pull-request stage?',o:['Full regression in every supported browser','Lint + unit + smoke + selected E2E/API','Long-running compatibility suite','Nothing — test after merge'],a:1,why:'PR checks must be fast enough to run on every change while still catching regressions before merge.'},
   {q:'Which artifact most directly helps debug a failing Playwright test in CI?',o:['The package.json','A trace file','The README','The lockfile'],a:1,why:'Traces capture each step, DOM snapshots, network and console — the closest thing to replaying the failure.'},
  ],src:['pw','wiki']},
 
@@ -249,8 +249,8 @@ const MODULES=[
    ['Search','Expected result','No results / malformed input','Long queries','Injection','API / component / E2E']])+CO('tip','Tip','For every feature, write at least one negative and one boundary case. ISTQB techniques — equivalence partitioning and boundary value analysis — map directly onto these columns.')),
  ],
  quiz:[
-  {q:'A settings page is redesigned every sprint but its backend rules are stable. How do you automate it?',o:['Heavy UI E2E coverage','Mostly API/lower-level checks, minimal UI','Don’t test it','Record/playback only'],a:1,why:'Frequent UI redesign → prefer lower-level checks, which survive layout changes.'},
-  {q:'Which is the better success metric for an automation effort?',o:['Number of automated test cases','Valuable risk coverage with a low flaky rate and manageable maintenance','Lines of test code','Percentage of manual tests converted'],a:1,why:'The guide is explicit: prioritise valuable information, not the number of tests.'},
+  {q:'A settings page is redesigned every sprint but its backend rules are stable. How do you automate it?',o:['Heavy UI E2E coverage of every settings field','Mostly API/lower-level checks, minimal UI','Don’t test it','Record/playback, re-recorded every sprint'],a:1,why:'Frequent UI redesign → prefer lower-level checks, which survive layout changes.'},
+  {q:'Which is the better success metric for an automation effort?',o:['Number of automated test cases added each month','Valuable risk coverage with a low flaky rate','Lines of test code compared with product code','Percentage of manual tests converted'],a:1,why:'The guide is explicit: prioritise valuable information, not the number of tests.'},
  ],src:['wiki','yk']},
 
 {id:'flaky-tests',track:'qual',title:'Flaky tests and reliability',min:8,
@@ -267,8 +267,8 @@ const MODULES=[
 <span class="k">await</span> expect(page.getByText(<span class="s">'Saved'</span>)).toBeVisible();</pre>`+CO('note','Key idea','Retries are a diagnostic tool, not a fix. A test that needs retries to pass is telling you something about the test, the app or the environment.')),
  ],
  quiz:[
-  {q:'A test passes alone but fails when the full suite runs in parallel. Most likely cause?',o:['Browser bug','Shared mutable test data / collisions between workers','Wrong assertion library','Network is too fast'],a:1,why:'Pass-alone, fail-together is the fingerprint of shared state or order dependency.'},
-  {q:'What is the right way to quarantine a flaky test?',o:['Delete it','Skip it silently','Quarantine with a named owner and an expiry date','Increase retries to 5'],a:2,why:'Without ownership and expiry, quarantined tests are forgotten and the coverage is silently lost.'},
+  {q:'A test passes alone but fails when the full suite runs in parallel. Most likely cause?',o:['A browser bug that shows up only under load','Shared test data changed by other workers','The wrong assertion library for parallel runs','Network is too fast'],a:1,why:'Pass-alone, fail-together is the fingerprint of shared state or order dependency.'},
+  {q:'What is the right way to quarantine a flaky test?',o:['Delete it, and write a new one when there is time','Skip it silently, so that the pipeline is green','Quarantine with a named owner and an expiry date','Increase retries to 5'],a:2,why:'Without ownership and expiry, quarantined tests are forgotten and the coverage is silently lost.'},
  ],src:['pw','wiki']},
 
 {id:'security-performance',track:'qual',title:'Security, privacy and performance',min:7,
@@ -278,8 +278,8 @@ const MODULES=[
   S('Performance and scalability',UL(['Parallelism cuts elapsed time but raises CPU, RAM, browser and backend load','More workers aren’t always faster — shared environments become the bottleneck','Use API-level checks for high-volume validation','Use dedicated load tools, not E2E browser tests, for load testing','Monitor CI duration, queue time, browser start-up, retry rate and failure rate'])+CO('risk','Risk','A green login test proves nothing about authorisation. Add negative tests: user A must be refused user B’s data.')),
  ],
  quiz:[
-  {q:'Where should test credentials live?',o:['Hard-coded in the spec file','In a committed .env file','In environment variables or an approved secret store','In the README'],a:2,why:'Secrets never go into source control; inject them at runtime from a secret store.'},
-  {q:'Doubling workers from 8 to 16 made CI slower. Plausible reason?',o:['Playwright bug','The shared test environment or backend became the bottleneck','Too few tests','Reports are too large'],a:1,why:'Parallelism moves load onto shared resources; past a point they saturate and everything slows down.'},
+  {q:'Where should test credentials live?',o:['Hard-coded in the spec file, next to the test','In a .env file committed to the repository','In environment variables or a secret store','In the README'],a:2,why:'Secrets never go into source control; inject them at runtime from a secret store.'},
+  {q:'Doubling workers from 8 to 16 made CI slower. Plausible reason?',o:['Playwright can’t use more than eight workers','The shared backend became the bottleneck','Too few tests','HTML reports get too large with sixteen workers'],a:1,why:'Parallelism moves load onto shared resources; past a point they saturate and everything slows down.'},
  ],src:['wiki']},
 
 {id:'failure-modes',track:'qual',title:'How automation projects fail',min:6,
@@ -297,7 +297,7 @@ const MODULES=[
   S('Key lessons for a junior automation engineer',OL(['Learn test design before syntax','Know the difference between a test case, a script, a framework and a pipeline','Use API tests when the UI adds no confidence','Use E2E for critical journeys and integration confidence','Prefer stable locators and meaningful assertions','Don’t use retries instead of fixing flakiness','Keep tests independent and data isolated','Treat reports and traces as evidence, not decoration','Document how the framework works, not only how to start it','Use risk to decide what deserves automation','Keep the framework simple enough for another engineer to understand'])),
  ],
  quiz:[
-  {q:'A test asserts only that the page returned HTTP 200. Which failure mode is this?',o:['Tool lock-in','Green but untrustworthy','Documentation drift','Slow CI'],a:1,why:'A 200 status says little about correct behaviour — a weak oracle that makes green builds untrustworthy.'},
+  {q:'A test asserts only that the page returned HTTP 200. Which failure mode is this?',o:['Tool lock-in by a vendor','Green but untrustworthy','Documentation drift','Slow CI'],a:1,why:'A 200 status says little about correct behaviour — a weak oracle that makes green builds untrustworthy.'},
  ],src:['yk','wiki']},
 
 /* ---------------- AI ---------------- */
@@ -306,13 +306,16 @@ const MODULES=[
  sections:[
   S('Two meanings of “AI testing”',`<p><b>Using AI for testing</b> (this module) and <b>testing AI-based systems</b> (next). ISTQB split them: CT-AI v2.0 now focuses entirely on testing AI-based systems.</p>`),
   S('Key capabilities',T(['Capability','What it does'],[['GenAI test generation','LLMs draft test plans, cases and scripts from requirements, tickets or plain English'],['Self-healing automation','Tests adapt to UI/API changes; the tool proposes a repair — attacking the real cost driver, maintenance'],['Intelligent failure triage','Clusters failures, suggests root causes, flags flaky tests'],['Agentic testing','Autonomous agents explore an app, design tests and validate results — the defining 2026 shift from assisted to agentic']])),
-  S('Market landscape (2026)',`${UL(['Test automation market ≈ <b>$24.25B in 2026</b>, projected <b>$84B by 2034</b> (~17% CAGR); over 72% of organisations have some automation (vendor-published estimates: ContextQA, TestDino)','Gartner’s first Magic Quadrant for AI-Augmented Software Testing Tools (Oct 2025) renamed the category “Agentic Software Quality Assurance Platforms”'])}
-   ${T(['Category','Examples'],[['AI-powered platforms','ACCELQ, mabl, ContextQA, Testsigma, KaneAI'],['Open-source frameworks','Selenium, Playwright, Cypress, Appium, k6'],['Enterprise suites','Tricentis Tosca/qTest, Parasoft SOAtest, Katalon, Worksoft, BrowserStack']])}`),
+  S('Market landscape (2026)',`${UL([
+ 'Test automation market ≈ <b>$24.25B in 2026</b>, projected ≈ <b>$84.2B by 2034</b> (16.84% CAGR) — figures published by <b>Fortune Business Insights</b>. Other research firms publish different numbers, so always cite the publisher.',
+ 'Gartner published its <b>first Magic Quadrant for AI-Augmented Software Testing Tools on 6 Oct 2025</b>. Gartner Peer Insights now lists the market as “AI-Augmented Software Testing Tools (<i>transitioning to</i> Agentic Software Quality Assurance Platforms)”.'])}
+ ${T(['Category','Examples'],[['AI-powered platforms','ACCELQ, mabl, ContextQA, Testsigma, KaneAI'],['Open-source frameworks','Selenium, Playwright, Cypress, Appium, k6'],['Enterprise suites','Tricentis Tosca/qTest, Parasoft SOAtest, Katalon, Worksoft, BrowserStack']])}
+ ${CO('note','Where “AI for testing” went in ISTQB','CT-AI v2.0 removed it; ISTQB points people interested in generative AI for testing to its separate CT-GenAI certification.')}`),
   S('How to evaluate AI testing tools',UL(['Judge by <b>recurring maintenance cost</b>, not authoring speed — keeping a test alive through redesigns is the bill that decides ROI','Check CI/CD integration (Jenkins, GitHub Actions, GitLab CI, Azure DevOps) with triggers on commits and PRs','Be sceptical of “agentic” marketing — many tools only generate scripts'])+CO('risk','Risk','Self-healing can quietly “heal” a test into passing against a real regression. Review what the tool changed, and keep healing decisions visible in reports.')),
  ],
  quiz:[
   {q:'What is the most important cost to evaluate in an AI testing tool?',o:['How fast it writes the first test','Recurring maintenance cost over redesigns','Number of integrations listed on the website','Whether it uses the newest LLM'],a:1,why:'Authoring is a one-off cost; maintenance recurs forever and decides ROI.'},
-  {q:'A vendor calls its tool “agentic”, but it only turns prompts into scripts. What is that?',o:['Agentic testing','Script generation marketed as agentic','Self-healing','Failure triage'],a:1,why:'True agentic testing explores, designs and validates autonomously; the research warns many vendors overclaim.'},
+  {q:'A vendor calls its tool “agentic”, but it only turns prompts into scripts. What is that?',o:['Agentic testing in the full sense of the word','Script generation marketed as agentic','Self-healing of broken test scripts','Failure triage'],a:1,why:'True agentic testing explores, designs and validates autonomously; the research warns many vendors overclaim.'},
  ],src:['istqb','gartner','virt','tgrid','tmind','cqa','tdino','tguild']},
 
 {id:'testing-ai-systems',track:'ai',title:'Testing AI-based systems',min:11,
@@ -334,12 +337,14 @@ const MODULES=[
 <span class="k">F1</span>        = 2·P·R/(P+R)                 = <span class="s">0.842</span></pre>
    ${CO('note','Key idea','97% accuracy sounds great, yet one spam in five gets through. With imbalanced classes, accuracy alone is a weak oracle — look at precision and recall.')}`),
   S('Where testers add most value',UL(['Training-data selection and quality','Test-data design, including edge cases and adversarial inputs','Metric definition','Model evaluation','Production monitoring'])),
-  S('Certification path',`<p><b>ISTQB CT-AI v2.0 (Foundation Level)</b> requires a Foundation Level certificate first. Focus: ML workflows, data preparation, performance evaluation, GenAI testing, ISO/IEC 25059. Exams through ISTQB boards, BCS and AT*SQA (AT*SQA vouchers give a 365-day scheduling window).</p>`),
+  S('Certification path',`<p><b>ISTQB CT-AI v2.0</b> — syllabus dated 17 Apr 2026, released 21 Apr 2026. Prerequisite: CTFL. It concentrates entirely on testing AI-based systems, adds generative-AI and LLM testing (including exploratory testing and red teaming), aligns with ISO/IEC 25059, and cuts recommended training from 4 to 3 days.</p>
+ ${T(['Exam','Questions','Points','Pass mark','Time'],[['CT-AI v2.0','40','44','29','60 min (+25% non-native)'],['CT-AI v1.0 (retiring)','40','47','31','see ISTQB — last English exams 21 Apr 2027']])}
+ <p>The v2.0 chapters: Introduction to AI · Quality characteristics for AI-based systems · Machine learning · Testing AI-based systems · Input data testing for ML · Model testing for ML · ML development testing. See the <a href="#cert-path">Certification path</a> module for the wider route.</p>`),
  ],
  quiz:[
   {q:'In the spam example, which metric shows that 20% of spam slips through?',o:['Accuracy','Precision','Recall','F1'],a:2,why:'Recall = TP/(TP+FN) = 0.80, so 20% of actual spam is missed.'},
-  {q:'A model passes all tests in March and degrades in May with no code change. What is this?',o:['A flaky test','Data/concept drift — needs post-deployment monitoring','A compiler bug','A wrong locator'],a:1,why:'Evolving behaviour and changing input data mean regression is continuous; drift detection in production is its own test level.'},
-  {q:'What replaces a deterministic pass/fail oracle for ML systems?',o:['Nothing — they can’t be tested','Statistical oracles: metrics, tolerances and monitoring','Screenshots','Manual testing only'],a:1,why:'That is the central takeaway of the research: statistical oracles with thresholds and continuous monitoring.'},
+  {q:'A model passes all tests in March and degrades in May with no code change. What is this?',o:['A flaky test environment','Data or concept drift','A bug in the compiler','A wrong locator'],a:1,why:'Evolving behaviour and changing input data mean regression is continuous; drift detection in production is its own test level.'},
+  {q:'What replaces a deterministic pass/fail oracle for ML systems?',o:['Nothing — such systems can’t be tested at all','Statistical oracles: metrics with tolerances','Screenshots compared with last month’s version','Manual testing only'],a:1,why:'That is the central takeaway of the research: statistical oracles with thresholds and continuous monitoring.'},
  ],src:['istqb','istqbc','bcs','atsqa']},
 ];
 
@@ -364,7 +369,6 @@ const GLOSSARY=[
  ['Flaky test','A test whose result changes without a relevant change in the system or the test intent.','qual'],
  ['Quarantine','Temporarily isolating a flaky test — only with a named owner and an expiry.','qual'],
  ['Tenant isolation','Guarantee that one customer’s data can never be read by another in a multi-tenant system.','qual'],
- ['Boundary value analysis','Testing at and just around the edges of valid input ranges.','qual'],
  ['Self-healing','AI tooling that repairs tests after UI/API changes instead of letting them break.','ai'],
  ['Agentic testing','Autonomous AI agents that explore an app, design tests and validate results.','ai'],
  ['Precision','Of the items flagged positive, the fraction that truly are: TP / (TP + FP).','ai'],

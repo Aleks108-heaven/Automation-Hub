@@ -1,23 +1,21 @@
 # Research and sources
 
-All external facts in the Automation Hub, with the sources each module cites. Facts marked "Beyond the source docs" were checked against these pages on **23 September 2026**.
+All external facts in the Automation Hub, with the sources each module cites. Facts marked "Beyond the source docs" were checked against these pages on **23 September 2026**. What was re-checked later is under "Verification on 1 January 2027".
 
 ## Corrections made during research
 
 - Gartner category: Peer Insights lists AI-Augmented Software Testing Tools as *transitioning to* "Agentic Software Quality Assurance Platforms" (first Magic Quadrant: 6 Oct 2025) — not renamed.
 - Market size $24.25B (2026) → $84.2B (2034) is published by Fortune Business Insights; other firms publish different figures.
 - EU AI Act high-risk deadlines were moved by the AI Omnibus (Reg. (EU) 2026/1744): 2 Dec 2027 (Annex III) and 2 Aug 2028 (Annex I).
-- Current versions at research time: Playwright 1.63.0, Cypress 16.1.0, Selenium 4.49.0.
+- Current versions on 1 January 2027: Playwright 1.66.1, Cypress 16.7.0, Selenium 4.55.0.
 - ISTQB CT-AI v2.0 exam: 40 questions, 44 points, pass 29, 60 min.
 
 ## Items to double-check
 
 - CTFL chapter 5–6 details (automation benefits/risks, testing quadrants, defect report fields) came from a secondary study source — confirm against the official CTFL v4.0.1 PDF.
-- CT-TAS exam duration differs between ISTQB pages (60 vs 90 min).
 - JSON Schema validation is described as common practice without a dedicated source.
 - **v4 additions** (learning objectives, deeper sections in every module, the four new framework modules, and the new quiz and exam questions) were written from the cited documentation but were **not re-checked against the live pages** the way the earlier content was. Before relying on version-specific details, check especially:
   - the `npm init playwright` scaffold defaults and tag syntax (`{ tag: '@smoke' }`);
-  - the current major versions of the GitHub Actions used (`actions/checkout`, `setup-node`, `upload-artifact`);
   - Cypress retry-ability and `cy.session()` behaviour under Cypress 16;
   - the Faker API (`faker.seed`, `faker.person.fullName`).
 
@@ -189,11 +187,21 @@ All external facts in the Automation Hub, with the sources each module cites. Fa
 - [NIST AI 600-1 — Generative AI Profile (PDF)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)
 - [ISTQB — CT-AI v2.0 release](https://istqb.org/istqb-releases-certified-tester-ai-testing-ct-ai-syllabus-version-2-0/)
 
+### Securing chatbots and AI agents *(added 1 January 2027)*
+
+- [OWASP Cheat Sheet — LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+- [OWASP — Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
+- [OWASP — Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
+- [Simon Willison — The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
+- [Model Context Protocol — Security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices)
+- [Playwright MCP (GitHub)](https://github.com/microsoft/playwright-mcp)
+- [Playwright docs — Playwright CLI](https://playwright.dev/docs/getting-started-cli)
+
 ### 25 ISTQB CTFL essentials *(beyond the source docs)*
 
 - [ISTQB — CTFL v4.0 certification page](https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/)
 - [ISTQB CTFL Syllabus v4.0.1 (PDF, via ASTQB)](https://astqb.org/assets/documents/ISTQB_CTFL_Syllabus_v4.0.1.pdf)
-- [ISTQB — Exam Structure Tables v1.13 (PDF)](https://istqb.org/wp-content/uploads/sdm-uploads/ISTQB_Exam-Structure-Tables_v1.13.pdf)
+- [ISTQB — Exam Structures and Rules Tables v1.18 (PDF)](https://istqb.org/wp-content/uploads/2026/05/ISTQB_Exam-Structure-and-Rules-Tables_v1.18.pdf)
 
 ### 26 Certification path and exam strategy *(beyond the source docs)*
 
@@ -201,7 +209,8 @@ All external facts in the Automation Hub, with the sources each module cites. Fa
 - [ISTQB CT-AI Syllabus v2.0 (PDF)](https://istqb.org/wp-content/uploads/2026/05/ISTQB-_CTAI_Syllabus_v2.0_Release.pdf)
 - [ISTQB — CTAL Test Automation Engineering v2.0](https://istqb.org/certifications/certified-tester-advanced-level-test-automation-engineering-ctal-tae-v2-0/)
 - [ISTQB — CT Test Automation Strategy](https://istqb.org/certifications/certified-tester-test-automation-strategy-ct-tas/)
-- [ISTQB — Exam Structure Tables v1.13 (PDF)](https://istqb.org/wp-content/uploads/sdm-uploads/ISTQB_Exam-Structure-Tables_v1.13.pdf)
+- [ISTQB — CT Testing with Generative AI (CT-GenAI)](https://istqb.org/certifications/gen-ai/)
+- [ISTQB — Exam Structures and Rules Tables v1.18 (PDF)](https://istqb.org/wp-content/uploads/2026/05/ISTQB_Exam-Structure-and-Rules-Tables_v1.18.pdf)
 
 ## Sources for modules added after v4
 
@@ -272,14 +281,24 @@ The sections above stop at the original 26 modules. These lists are generated fr
 - **Checked:** the OWASP Top 10:2025 category names, the two new categories (A03 Software Supply Chain Failures, A10 Mishandling of Exceptional Conditions) and SSRF being folded into A01, against search results citing owasp.org. One of those sources noted the list was still a release candidate when it was written, so re-check <https://owasp.org/Top10/2025/> for the final text. All seven new links returned HTTP 200 on 26 October 2026.
 - **Not re-checked against the live syllabus:** the statement that pairwise testing is not on the CTFL v4.0 black-box technique list. It comes from the author's reading of the syllabus; confirm against section 4 of the CTFL v4.0.1 PDF.
 - **A convention, not a standard:** the impact × likelihood bands (Critical 20–25, High 12–19, Medium 6–11, Low 2–5, Informational 0–1), the P1–P4 priorities and the five final QA statuses come from the report template supplied with this project. The Security testing module points to CVSS for third-party vulnerabilities.
-- **Illustrative code:** the data-driven age test, the order state-transition test, the header and cookie tests and the two-user authorisation test use made-up routes (/signup, /api/orders) and were not run against a live application. The Playwright APIs they call (equest.get, esponse.headers(), context.cookies(), playwright.request.newContext) are documented ones.
+- **Illustrative code:** the data-driven age test, the order state-transition test, the header and cookie tests and the two-user authorisation test use made-up routes (/signup, /api/orders) and were not run against a live application. The Playwright APIs they call (`request.get`, `response.headers()`, `context.cookies()`, `playwright.request.newContext`) are documented ones.
+
+## Verification on 1 January 2027
+
+- **Read directly from the publisher:** versions and dates of Playwright, Cypress, Selenium and the three GitHub Actions (npm registry and GitHub releases); the Playwright 1.63–1.66 release notes; the Cypress changelog 16.0–16.7; the Selenium MCP and Playwright MCP READMEs; "Selenium Manager is still in beta" (Selenium docs); the ISTQB pages for CTFL, CT-AI, CT-GenAI, CTAL-TAE and CT-TAS, plus the exam tables v1.18 for the CT-AI (44 points, pass 29) and CT-GenAI (46, pass 30) figures.
+- **Checked against the OWASP documents:** the IDs, names and order of the OWASP LLM Top 10 2026 (published 3 August 2026) and of the Agentic Top 10 (9 December 2025) match both PDFs and the list pages on genai.owasp.org.
+- **Newer than what was read:** ISTQB's certificate pages already link exam tables v1.21. The figures on those pages match v1.18.
+- **Not re-checked:** market figures, the EU AI Act dates, Katalon, Applitools and Vibium features.
+- **Links:** 110 external links tested; 104 answered 200, six returned 403 to a script (ACM, BCS, Council of the EU, Fortune Business Insights, Gartner, ISO). None was dead.
+- **Illustrative code:** the canary test and the bug-lab snippets use made-up applications and were not run against one.
 
 ## Content inventory
 
 - Tracks: Foundations, The tools, Framework engineering, Strategy and quality, AI testing, Certification
-- Modules: 34
-- Module quiz questions: 197
-- Exam-only questions: 71
-- Glossary / flashcard terms: 86
+- Modules: 35
+- Module quiz questions: 203
+- Exam-only questions: 75
+- Glossary / flashcard terms: 90
+- Bug-lab exercises: 12
 - Framework review checks: 25
-- Study path steps: 15
+- Study path steps: 16

@@ -1,23 +1,27 @@
 {
   "name": "automation-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Self-study hub for QA engineers, plus its design system. The hub is a generated single HTML file.",
   "scripts": {
-    "build": "cd 1-learning-hub/source && sh build.sh",
+    "build": "node tools/build-hub.js",
+    "check:build": "node tools/build-hub.js --check",
     "tokens": "node tools/build-tokens.js",
     "check:tokens": "node tools/build-tokens.js --check",
-    "check:i18n": "node tools/check-i18n.js 1-learning-hub/source",
+    "check:i18n": "node tools/check-i18n.js",
     "check:contrast": "node tools/check-contrast.js",
-    "check": "npm run check:tokens && npm run check:contrast && npm run check:i18n",
+    "check": "npm run check:tokens && npm run check:contrast && npm run check:i18n && npm run check:build",
     "test:e2e": "node tests/e2e/smoke.js",
+    "test:practice": "node tests/e2e/practice.js",
+    "test:mobile": "node tests/e2e/mobile.js",
     "test:integrity": "node tests/e2e/integrity.js",
-    "test": "npm run check && npm run test:e2e && npm run test:integrity"
+    "test:browser": "node tests/e2e/all.js",
+    "test": "npm run check && npm run test:browser"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.66.1"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

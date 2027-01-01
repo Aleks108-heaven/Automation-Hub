@@ -2,7 +2,7 @@
 // Content integrity test: node tests/e2e/integrity.js
 // Opens every route of the built hub in all four languages and checks what a reader would trip over:
 // console errors, duplicate ids, exactly one h1 with no skipped heading level, controls without a name,
-// in-page links that point nowhere, and horizontal scrolling at 320 CSS px (WCAG 1.4.10 Reflow).
+// in-page links that point nowhere, external links without https or rel=noopener, and horizontal scrolling at 320 CSS px (WCAG 1.4.10 Reflow).
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
@@ -15,13 +15,13 @@ const add = (lang, route, msg) => problems.push(`${lang} #${route || 'home'}: ${
 (async () => {
   const browser = await chromium.launch();
   let pages = 0;
-  for (const lang of LANGS) {
+  await Promise.all(LANGS.map(async lang => {   // languages are independent, so they run side by side
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p = await ctx.newPage();
     p.on('pageerror', e => add(lang, '', `pageerror: ${e.message}`));
     p.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_/.test(m.text())) add(lang, '', `console: ${m.text()}`); });
     await p.goto(`${hub}?lang=${lang}`);
-    const routes = await p.evaluate(() => [...MODULES.map(m => m.id), 'quiz', 'flashcards', 'picker', 'exams', 'checklist', 'path', 'resources', 'career', 'exam-final', ...TRACKS.map(t => 'exam-' + t.id), '']);
+    const routes = await p.evaluate(() => [...MODULES.map(m => m.id), 'quiz', 'quiz-mistakes', 'lab', 'flashcards', 'picker', 'exams', 'checklist', 'path', 'resources', 'career', 'exam-final', ...TRACKS.map(t => 'exam-' + t.id), '']);
     const valid = new Set(routes.concat('home'));
 
     for (const r of routes) {
@@ -36,6 +36,7 @@ const add = (lang, route, msg) => problems.push(`${lang} #${route || 'home'}: ${
         return {
           dup: Object.keys(ids).filter(k => ids[k] > 1), h1: levels.filter(l => l === 1).length, skipped, unnamed,
           links: [...document.querySelectorAll('main a[href^="#"]')].map(a => a.getAttribute('href').slice(1)),
+          unsafe: [...document.querySelectorAll('main a:not([href^="#"])')].filter(a => !/^https:/.test(a.href) || (a.target === '_blank' && !a.relList.contains('noopener'))).map(a => a.href),
         };
       });
       pages++;
@@ -43,6 +44,7 @@ const add = (lang, route, msg) => problems.push(`${lang} #${route || 'home'}: ${
       if (res.h1 !== 1) add(lang, r, `${res.h1} h1 elements`);
       if (res.skipped) add(lang, r, 'heading level skipped');
       if (res.unnamed) add(lang, r, `${res.unnamed} control(s) without an accessible name`);
+      if (res.unsafe.length) add(lang, r, `external links that are not https or lack rel=noopener: ${res.unsafe.join(', ')}`);
       res.links.filter(l => l && l !== 'main' && !valid.has(l)).forEach(l => add(lang, r, `link to unknown route #${l}`));
     }
     await ctx.close();
@@ -55,7 +57,7 @@ const add = (lang, route, msg) => problems.push(`${lang} #${route || 'home'}: ${
       if (over > 0) add(lang, r, `horizontal scroll at 320px (+${over}px)`);
     }
     await narrow.close();
-  }
+  }));
   await browser.close();
 
   if (problems.length) console.log(problems.join('\n'));
